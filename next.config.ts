@@ -12,7 +12,13 @@ const SITELINK_REDIRECTS = [
   { source: "/xservicesx", destination: "/services" },
 ];
 
+/* Preview builds of feat/consent-default load GTM so Tag Assistant can run there. Built from Vercel's own system
+   variables (always present at build), so it doesn't depend on a dashboard value. Never true on Production.
+   ponytail: remove once the consent work is merged; the branch name makes it a no-op everywhere else. */
+export const gtmPreview = (env: Record<string, string | undefined>) => env.VERCEL_ENV === "preview" && env.VERCEL_GIT_COMMIT_REF === "feat/consent-default";
+
 const nextConfig: NextConfig = {
+  env: { BS_GTM_PREVIEW: gtmPreview(process.env) ? "1" : "" },
   // The dashboard reads its page template at run time (its Ad landings view borrows the styles from it too).
   outputFileTracingIncludes: { "/api/ads-report": ["./src/lib/adsReportPage.html"] },
   // Nothing on this subdomain goes in search results: the header also covers images, PDFs and other files the

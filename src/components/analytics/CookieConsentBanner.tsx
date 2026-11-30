@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SITE } from "@/content/site";
 import { captureClickIds, setVisitorGeo, type VisitorGeo } from "@/lib/analytics";
 import { ALL_DENIED, ALL_GRANTED, applyRegionDefault, readConsent, setConsent, type ConsentChoices } from "@/lib/consent";
@@ -9,8 +9,8 @@ import styles from "./CookieConsentBanner.module.css";
 /*
   The cookie banner, shown to every visitor until they choose. In the EEA, UK and Switzerland every signal stays denied
   until then (ConsentInit's region default); everywhere else measurement and ads are on unless the visitor clicks
-  Reject all, and the banner says so. Reject all and Accept all side by side, equal in size and style, plus "Manage
-  preferences" for the categories and the Privacy Policy link, on every screen size.
+  Reject all, and the banner says so. Below the text: the Privacy Policy and "Manage preferences" links, then Reject all
+  and Accept all side by side, equal in size and style, on every screen size.
 */
 
 const TEXT_OPT_IN = "We use cookies with Google and Meta to measure visits and our ads. Choose Accept all or Reject all.";
@@ -46,6 +46,12 @@ export function CookieConsentBanner() {
   // From /api/geo: true in the EEA, UK and Switzerland. null until it answers, and then the opt-in wording shows,
   // since nothing is assumed on until the region is known.
   const [optIn, setOptIn] = useState<boolean | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // Keyboard and screen readers: focus goes to the banner whenever it appears (its title is announced).
+  useEffect(() => {
+    if (visible) cardRef.current?.focus({ preventScroll: true });
+  }, [visible]);
 
   useEffect(() => {
     // The visitor's country goes to analytics (setVisitorGeo) and sets the regional default the page follows
@@ -80,30 +86,11 @@ export function CookieConsentBanner() {
 
   return (
     <div className={styles.banner}>
-      <div className={`${styles.card}${showPrefs ? ` ${styles.open}` : ""}`} role="region" aria-labelledby="consent-title">
+      <div ref={cardRef} tabIndex={-1} className={styles.card} role="region" aria-labelledby="consent-title">
         <h2 id="consent-title">Your privacy choice</h2>
-        {/* The full sentence and both links on every screen size: outside the opt-in regions it is the notice that
-            cookies stay on without a choice. */}
-        <p className={styles.text}>
-          <span>{optIn === false ? TEXT_DEFAULT_ON : TEXT_OPT_IN} </span>
-          <span>
-            <a href={SITE.privacy} target="_blank" rel="noopener">
-              Privacy Policy
-            </a>
-          </span>
-          {!showPrefs && (
-            <>
-              <span>{" · "}</span>
-              <button type="button" className={styles.manage} aria-label="Manage preferences" aria-expanded={false} onClick={() => setShowPrefs(true)}>
-                <span>Manage preferences</span>
-                <svg className={styles.gear} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-                </svg>
-              </button>
-            </>
-          )}
-        </p>
+        {/* The full sentence on every screen size: outside the opt-in regions it is the notice that cookies stay on
+            without a choice. */}
+        <p className={styles.text}>{optIn === false ? TEXT_DEFAULT_ON : TEXT_OPT_IN}</p>
 
         {showPrefs && (
           <div className={styles.prefs}>
@@ -138,14 +125,29 @@ export function CookieConsentBanner() {
           </div>
         )}
 
-        {/* Same class for both: equal size and style. */}
-        <div className={styles.choices}>
-          <button type="button" className={styles.choice} onClick={() => commit(ALL_DENIED)}>
-            Reject all
-          </button>
-          <button type="button" className={styles.choice} onClick={() => commit(ALL_GRANTED)}>
-            Accept all
-          </button>
+        <div className={styles.bar}>
+          <p className={styles.links}>
+            <a href={SITE.privacy} target="_blank" rel="noopener">
+              Privacy Policy
+            </a>
+            {!showPrefs && (
+              <>
+                <span aria-hidden="true">{" · "}</span>
+                <button type="button" className={styles.manage} aria-expanded={false} onClick={() => setShowPrefs(true)}>
+                  Manage preferences
+                </button>
+              </>
+            )}
+          </p>
+          {/* Same class for both: equal size and style. */}
+          <div className={styles.choices}>
+            <button type="button" className={styles.choice} onClick={() => commit(ALL_DENIED)}>
+              Reject all
+            </button>
+            <button type="button" className={styles.choice} onClick={() => commit(ALL_GRANTED)}>
+              Accept all
+            </button>
+          </div>
         </div>
       </div>
     </div>

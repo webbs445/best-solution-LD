@@ -70,9 +70,35 @@ const banner = (p) => p.evaluate(() => {
     text: t.querySelector("p")?.textContent.replace(/\s+/g, " ").trim(),
     same: !!a && !!r && box(a) === box(r),
     privacy: !!t.querySelector("a[href='/privacy']"),
-    manage: [...t.querySelectorAll("button")].some((x) => x.getAttribute("aria-label") === "Manage preferences"),
+    manage: [...t.querySelectorAll("button")].some((x) => x.textContent.trim() === "Manage preferences"),
   };
 });
+/** The card's measured layout. */
+const layout = (p) => p.evaluate(() => {
+  const t = document.getElementById("consent-title").closest("[role=region]");
+  const c = t.getBoundingClientRect(), cs = getComputedStyle(t), txt = t.querySelector("p"), ts = getComputedStyle(txt);
+  const links = t.querySelector("a[href='/privacy']").parentElement, lr = links.getBoundingClientRect();
+  const btns = [...t.querySelectorAll("button")].filter((x) => ["Reject all", "Accept all"].includes(x.textContent.trim())).map((x) => x.getBoundingClientRect());
+  return {
+    left: Math.round(c.left), rightGap: Math.round(innerWidth - c.right), bottomGap: Math.round(innerHeight - c.bottom), w: Math.round(c.width),
+    bg: cs.backgroundColor, border: `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`, radius: cs.borderRadius, pad: cs.padding,
+    font: `${ts.fontSize}/${ts.lineHeight}`, color: ts.color, linkFont: getComputedStyle(links).fontSize,
+    btnH: btns.map((b) => Math.round(b.height)),
+    oneRow: btns.every((b) => b.top < lr.bottom && b.bottom > lr.top), linksLeft: btns.every((b) => b.left > lr.right),
+    linksOneLine: lr.height <= parseFloat(getComputedStyle(links).lineHeight) + 1, linksBelowText: lr.top >= txt.getBoundingClientRect().bottom,
+    halves: btns.every((b) => Math.abs(b.width - (c.width - 30) / 2) < 6), sideBySide: btns.length === 2 && Math.round(btns[0].top) === Math.round(btns[1].top),
+    focused: document.activeElement === t,
+  };
+});
+/** Tab from the focused banner until each label has been reached (at most 6 presses). */
+async function tabReaches(p, labels) {
+  const seen = new Set();
+  for (let i = 0; i < 6; i++) {
+    await p.keyboard.press("Tab");
+    seen.add(await p.evaluate(() => document.activeElement?.textContent.trim()));
+  }
+  return labels.every((l) => seen.has(l));
+}
 const click = (p, label) => p.$$eval("button", (bs, l) => bs.find((x) => x.textContent.trim() === l)?.click(), label);
 const fbq = (p) => p.evaluate(() => window.__fbq.filter((a) => a[0] === "consent").map((a) => a[1]));
 const clarityOn = (p) => p.evaluate(() => !!window.__bsClarityOk);
@@ -87,7 +113,8 @@ const FORMS = {
   accounting: {
     path: "/accounting",
     async submit(p) {
-      await p.evaluate(() => document.getElementById("contact").scrollIntoView());
+      // Instant: the page scrolls smoothly, and a click mid-scroll misses the tile.
+      await p.evaluate(() => document.getElementById("contact").scrollIntoView({ behavior: "instant" }));
       await wait(600);
       await p.click("#leadForm .pane.on .tiles label");
       await wait(1200);
@@ -150,6 +177,14 @@ for (const [country, label] of [["AE", "UAE"], ["DE", "Europe"]]) {
     }
     check(`${label} ${width}: banner wording exact`, bn?.text?.startsWith(country === "AE" ? TEXT_ON : TEXT_OPT_IN), bn?.text);
     check(`${label} ${width}: Accept all and Reject all same size and style; Privacy Policy and Manage preferences present`, bn?.same && bn?.privacy && bn?.manage, JSON.stringify(bn));
+    const L = await layout(p);
+    if (width === 1440)
+      check(`${label} 1440: bottom-left card 24px in, max 520px, white, #E9DFD5 border, radius 16, padding 16/20, text 14px/21px #3C4659, links 13px and both 40px buttons on one row`,
+        L.left === 24 && L.bottomGap === 24 && L.w <= 520 && L.bg === "rgb(255, 255, 255)" && L.border === "1px solid rgb(233, 223, 213)" && L.radius === "16px" && L.pad === "16px 20px" && L.font === "14px/21px" && L.color === "rgb(60, 70, 89)" && L.linkFont === "13px" && L.btnH.every((h) => h === 40) && L.oneRow && L.linksLeft, JSON.stringify(L));
+    else
+      check(`${label} 390: full-width bar, 12px sides, text 13px, links on one line under the text, two half-width 44px buttons side by side`,
+        L.left === 12 && L.rightGap === 12 && L.font.startsWith("13px/") && L.linksOneLine && L.linksBelowText && L.btnH.every((h) => h === 44) && L.halves && L.sideBySide, JSON.stringify(L));
+    check(`${label} ${width}: focus is on the banner; Tab reaches Reject all and Accept all`, L.focused && (await tabReaches(p, ["Reject all", "Accept all"])));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/banner-${country}-${width}.png` });
     await ctx.close();
   }
