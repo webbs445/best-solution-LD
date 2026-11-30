@@ -68,6 +68,7 @@ export function AnServices() {
                   <span>{s}</span>
                 </span>
                 <span className={m ? "s1b-fq m" : "s1b-fq"}>{f}</span>
+                <span className="s1b-tk" aria-hidden="true" />
               </li>
             ))}
           </ol>

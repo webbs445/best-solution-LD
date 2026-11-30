@@ -339,3 +339,54 @@
     font-size: clamp(36px, 4.1vw, 42px);
   }
 }
+/* An empty tick circle at the end of each row shows the rows can be picked: always on phones, on hover or keyboard
+   focus with a mouse. Ticked, it fills like the number circle. */
+.an .s1b-row {
+  padding-right: 38px;
+}
+.an .s1b-tk {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px solid #cdb4a0;
+  background: #fff;
+  pointer-events: none;
+  transition: opacity 0.2s, background 0.2s, border-color 0.2s;
+}
+.an .s1b-tk::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 3.5px;
+  width: 5px;
+  height: 10px;
+  border: solid transparent;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.an .s1b-row.on .s1b-tk {
+  background: var(--an-btn);
+  border-color: var(--an-btn);
+}
+.an .s1b-row.on .s1b-tk::after {
+  border-color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .an .s1b-tk {
+    opacity: 0;
+  }
+  .an .s1b-row:hover .s1b-tk,
+  .an .s1b-row:focus-within .s1b-tk,
+  .an .s1b-row.on .s1b-tk {
+    opacity: 1;
+  }
+}
+/* The HOW OFTEN heading stays over the tags, which now leave room for the tick circle. */
+.an .s1b-sh {
+  padding-right: 38px;
+}

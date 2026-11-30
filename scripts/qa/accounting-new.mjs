@@ -30,13 +30,14 @@ const check = (name, ok, detail = "") => {
 };
 
 /** A fresh page at this width. api: "ok" | "422"; lead bodies land in page.leads. */
-async function open(width, { api = "ok", reduced = false, consent = true } = {}) {
+async function open(width, { api = "ok", reduced = false, consent = true, geo = null } = {}) {
   const height = width < 768 ? 844 : 900, touch = width < 768;
   const leads = [];
   /** One answer for every request: abort, fake response, or pass through. */
   const decide = (url, method, body) => {
     if (BLOCKED_HOSTS.test(url) || (!url.startsWith(BASE) && !/^(data|blob):/.test(url))) return "abort";
     if (url.includes("/api/ad-landing")) return { status: 204, body: "" };
+    if (geo && url.includes("/api/geo")) return { status: 200, body: JSON.stringify(geo) };
     if (method === "POST" && url.includes("/api/accounting")) {
       leads.push(JSON.parse(body || "{}"));
       return api === "ok" ? { status: 200, body: '{"ok":true,"created":true}' } : { status: 422, body: '{"error":"invalid_fields","fields":["email_id"]}' };
@@ -849,6 +850,66 @@ for (const w of [390, 1440]) {
   check(`${w}: the question reaches the lead request`, p.leads.length === 1 && p.leads[0].question === QUESTION, String(p.leads[0]?.question));
   check(`${w}: the question is in no dataLayer event`, !dl.includes("question about VAT") && !dl.includes("TEST AUDIT question"));
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/pop-question-${w}.png` });
+  await close(p);
+}
+
+// 4g. The cookie banner and its collapsed pill step aside while the pop-up is open (nothing of them shows or takes a
+// click), and come back when it closes. UAE visitor, no choice yet.
+const consentUi = (p) =>
+  p.evaluate(() => {
+    const r = document.querySelector("[role=region][aria-labelledby='consent-title']");
+    if (!r) return { there: false };
+    const b = r.getBoundingClientRect(), d = document.querySelector("dialog.an-dlg[open]");
+    const at = document.elementFromPoint(b.left + Math.min(20, b.width / 2), b.top + b.height / 2);
+    return { there: true, pill: !r.querySelector("p"), shown: getComputedStyle(r).visibility === "visible", underDialog: !!d && d.contains(at) };
+  });
+for (const w of [390, 1440]) {
+  const p = await open(w, { consent: false, geo: { eu: false, country: "AE" } });
+  await p.waitForSelector("#consent-title", { timeout: 8000 }).catch(() => {});
+  await wait(400);
+  let d = await openFrom(p, ".s1-btn1");
+  let c = await consentUi(p);
+  check(`${w}: banner hidden behind the open pop-up`, d.open && c.there && !c.pill && !c.shown && c.underDialog, JSON.stringify(c));
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/pop-banner-${w}.png` });
+  await escape(p);
+  c = await consentUi(p);
+  check(`${w}: banner back once the pop-up closes`, c.there && !c.pill && c.shown, JSON.stringify(c));
+  // Scroll past a screen: the pill. Open from What we do: the pill hides too, and comes back.
+  await p.$eval("#services .s1b-btn", (e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  await wait(800);
+  c = await consentUi(p);
+  check(`${w}: banner collapsed to the pill further down`, c.pill && c.shown, JSON.stringify(c));
+  d = await openFrom(p, "#services .s1b-btn");
+  c = await consentUi(p);
+  check(`${w}: pill hidden behind the open pop-up`, d.open && c.pill && !c.shown && c.underDialog, JSON.stringify(c));
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/pop-pill-${w}.png` });
+  await escape(p);
+  c = await consentUi(p);
+  check(`${w}: pill back once the pop-up closes, no choice saved`, c.pill && c.shown && !(await p.evaluate(() => document.cookie.includes("bs_consent"))), JSON.stringify(c));
+  await close(p);
+}
+
+// 4h. What we do: an empty tick circle on every row, always on phones, on hover with a mouse; filled once ticked.
+for (const w of [390, 1440]) {
+  const p = await open(w);
+  await p.$eval("#services .s1b-sheet", (e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  await wait(1800);
+  const tk = (i) => p.$$eval("#services .s1b-tk", (ts, i) => { const t = ts[i], cs = getComputedStyle(t), r = t.getBoundingClientRect(); return { n: ts.length, op: cs.opacity, bg: cs.backgroundColor, w: Math.round(r.width) }; }, i);
+  const t0 = await tk(0);
+  if (w < 900) check(`${w}: every row shows an empty tick circle`, t0.n === 7 && t0.op === "1" && t0.bg === "rgb(255, 255, 255)" && t0.w === 24, JSON.stringify(t0));
+  else {
+    check(`${w}: tick circles hidden until hover`, t0.n === 7 && t0.op === "0", JSON.stringify(t0));
+    await p.hover("#services .s1b-row:nth-child(1)");
+    await wait(350);
+    const h = await tk(0);
+    check(`${w}: hover shows the empty tick circle`, h.op === "1" && h.bg === "rgb(255, 255, 255)", JSON.stringify(h));
+  }
+  await p.$$eval("#services .s1b-pick", (bs) => bs[1].click());
+  await p.mouse.move(5, 5);
+  await wait(350);
+  const on = await tk(1);
+  check(`${w}: a ticked row's circle is filled`, on.op === "1" && on.bg !== "rgb(255, 255, 255)", JSON.stringify(on));
+  if (SHOTS) await (await p.$("#services .s1b-sheet")).screenshot({ path: `${SHOTS}/services-ticks-${w}.png` });
   await close(p);
 }
 

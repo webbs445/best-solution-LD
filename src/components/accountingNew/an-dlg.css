@@ -122,3 +122,7 @@ html.an-locked body {
     flex: none;
   }
 }
+/* While the pop-up is open the cookie banner and its collapsed pill step aside, and come back when it closes. */
+html.an-locked [aria-labelledby="consent-title"] {
+  visibility: hidden;
+}
