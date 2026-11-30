@@ -9,13 +9,14 @@ import styles from "./CookieConsentBanner.module.css";
 /*
   The cookie banner, shown to every visitor until they choose. In the EEA, UK and Switzerland every signal stays denied
   until then (ConsentInit's region default); everywhere else measurement and ads are on unless the visitor clicks
-  Reject all, and the banner says so. Below the text: the Privacy Policy and "Manage preferences" links, then Reject all
-  and Accept all side by side, equal in size and style, on every screen size.
+  Reject all, and the banner says so. Below the text: the Privacy Policy and "Cookie Settings" links, then Reject all
+  and Accept all side by side, equal in size and style, on every screen size. Outside those regions only, once the
+  visitor scrolls more than a screen from where the banner appeared, it shrinks to a "Cookie settings" pill (no choice
+  is recorded); tapping the pill opens it again, and it then stays open for the rest of the page view.
 */
 
 const TEXT_OPT_IN = "We use cookies with Google and Meta to measure visits and our ads. Choose Accept all or Reject all.";
-const TEXT_DEFAULT_ON =
-  "We use cookies with Google and Meta to measure visits and our ads. If you continue without choosing, they stay on. You can reject them now, or any time in Cookie Settings.";
+const TEXT_DEFAULT_ON = "We use cookies with Google and Meta to measure visits and ads. They stay on unless you reject them.";
 const CATEGORIES: { key: keyof ConsentChoices; label: string; description: string }[] = [
   { key: "analytics", label: "Analytics", description: "Google Analytics and Microsoft Clarity: how visitors use the site, so we can improve it." },
   { key: "marketing", label: "Marketing", description: "Google Ads and Meta: measuring our ad campaigns and showing relevant offers." },
@@ -47,11 +48,43 @@ export function CookieConsentBanner() {
   // since nothing is assumed on until the region is known.
   const [optIn, setOptIn] = useState<boolean | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLButtonElement>(null);
+  // Collapsed to the pill (records no choice). stayOpen: reopened by the visitor, so no auto-collapse in this page view.
+  const [collapsed, setCollapsed] = useState(false);
+  const [stayOpen, setStayOpen] = useState(false);
+  const startY = useRef(0);
+  const focusPill = useRef(false);
 
-  // Keyboard and screen readers: focus goes to the banner whenever it appears (its title is announced).
+  // Keyboard and screen readers: focus goes to the banner whenever it appears (its title is announced), and to the
+  // pill when the banner collapses while focus was inside it.
   useEffect(() => {
-    if (visible) cardRef.current?.focus({ preventScroll: true });
+    if (!visible) return;
+    if (!collapsed) cardRef.current?.focus({ preventScroll: true });
+    else if (focusPill.current) pillRef.current?.focus({ preventScroll: true });
+  }, [visible, collapsed]);
+
+  // Where the page was when the banner appeared: pages that open already scrolled don't collapse at once.
+  useEffect(() => {
+    if (visible) startY.current = window.scrollY;
   }, [visible]);
+
+  // Outside the EEA, UK and Switzerland only (optIn false), with no saved choice.
+  const autoCollapse = visible && optIn === false && !chosen && !collapsed && !stayOpen;
+  useEffect(() => {
+    if (!autoCollapse) return;
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - startY.current) <= window.innerHeight) return;
+      // Only a visitor who tabbed into the banner follows it to the pill; focus the page gave the card on its own is
+      // released (blur first, so WebKit keeps Tab working), so phones don't show a focus ring on the pill.
+      const active = document.activeElement;
+      focusPill.current = !!cardRef.current?.contains(active) && active !== cardRef.current;
+      if (active === cardRef.current) (active as HTMLElement).blur();
+      setCollapsed(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [autoCollapse]);
 
   useEffect(() => {
     // The visitor's country goes to analytics (setVisitorGeo) and sets the regional default the page follows
@@ -71,13 +104,15 @@ export function CookieConsentBanner() {
       setChoices(readConsent() ?? ALL_DENIED);
       setShowPrefs(true);
       setOpen(true);
+      setCollapsed(false);
+      setStayOpen(true);
     };
     window.addEventListener(OPEN_COOKIE_PREFERENCES, reopen);
     return () => window.removeEventListener(OPEN_COOKIE_PREFERENCES, reopen);
   }, []);
 
   const commit = (next: ConsentChoices) => {
-    // WebKit loses its Tab position if the focused element is removed: blur first, so Tab carries on through the page.
+    // WebKit: removing the focused card leaves Tab stuck on <body>; blur first so Tab moves through the page again.
     if (cardRef.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     setConsent(next);
     setOpen(false);
@@ -85,6 +120,27 @@ export function CookieConsentBanner() {
   };
 
   if (!visible) return null;
+
+  // The region and its hidden title stay in the pill too: StickyBar measures [aria-labelledby="consent-title"].
+  if (collapsed)
+    return (
+      <div className={`${styles.banner} ${styles.collapsed}`}>
+        <div className={styles.pillRegion} role="region" aria-labelledby="consent-title">
+          <h2 id="consent-title">Your privacy choice</h2>
+          <button
+            ref={pillRef}
+            type="button"
+            className={styles.pill}
+            onClick={() => {
+              setStayOpen(true);
+              setCollapsed(false);
+            }}
+          >
+            Cookie settings
+          </button>
+        </div>
+      </div>
+    );
 
   return (
     <div className={styles.banner}>
@@ -134,9 +190,9 @@ export function CookieConsentBanner() {
             </a>
             {!showPrefs && (
               <>
-                <span aria-hidden="true">{" · "}</span>
+                <span className={styles.dot} aria-hidden="true">{" · "}</span>
                 <button type="button" className={styles.manage} aria-expanded={false} onClick={() => setShowPrefs(true)}>
-                  Manage preferences
+                  Cookie Settings
                 </button>
               </>
             )}
