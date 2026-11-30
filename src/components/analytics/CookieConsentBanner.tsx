@@ -74,7 +74,11 @@ export function CookieConsentBanner() {
     if (!autoCollapse) return;
     const onScroll = () => {
       if (Math.abs(window.scrollY - startY.current) <= window.innerHeight) return;
-      focusPill.current = !!cardRef.current?.contains(document.activeElement);
+      // Only a visitor who tabbed into the banner follows it to the pill; focus the page gave the card on its own is
+      // released (blur first, so WebKit keeps Tab working), so phones don't show a focus ring on the pill.
+      const active = document.activeElement;
+      focusPill.current = !!cardRef.current?.contains(active) && active !== cardRef.current;
+      if (active === cardRef.current) (active as HTMLElement).blur();
       setCollapsed(true);
     };
     window.addEventListener("scroll", onScroll, { passive: true });

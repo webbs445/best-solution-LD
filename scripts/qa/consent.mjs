@@ -224,6 +224,18 @@ const pill = (p) => p.evaluate(() => {
   return { h: Math.round(r.height), left: Math.round(r.left), bottomGap: Math.round(innerHeight - r.bottom), text: !!t.querySelector("p"), focused: document.activeElement === btn,
     style: [cs.backgroundColor, `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`, cs.color, cs.fontWeight].join("|") };
 });
+/** A keyboard visitor: Tab into the banner, then scroll past a screen; focus follows to the pill. */
+async function keyboardCollapse(width) {
+  const ctx = await b.createBrowserContext();
+  const p = await visit(ctx, "AE", "/services", width);
+  await p.keyboard.press("Tab");
+  const inside = await p.evaluate(() => !!document.activeElement?.closest("[aria-labelledby='consent-title']"));
+  await p.evaluate(() => window.scrollBy({ top: innerHeight * 1.3, behavior: "instant" }));
+  await wait(600);
+  const onPill = await p.evaluate(() => document.activeElement?.textContent.trim() === "Cookie settings");
+  await ctx.close();
+  return inside && onPill;
+}
 const noChoice = (p) => p.evaluate(() => !document.cookie.includes("bs_consent=") && !(window.dataLayer || []).some((e) => e && typeof e === "object" && "length" in e && e[0] === "consent" && e[1] === "update"));
 const scrollScreens = async (p, n) => { await p.evaluate((k) => window.scrollBy({ top: innerHeight * k, behavior: "instant" }), n); await wait(600); };
 for (const width of [390, 1440]) {
@@ -234,9 +246,10 @@ for (const width of [390, 1440]) {
   await scrollScreens(p, 0.5);
   const P = await pill(p);
   const edge = width < 900 ? 12 : 24;
-  check(`UAE ${width}: under a screen of scrolling the banner stays open; past it, a 36px "Cookie settings" pill at the bottom-left, white/#14213D, focus moved to it`,
-    !early && P && P.h === 36 && !P.text && P.left === edge && P.bottomGap <= 32 && P.style === "rgb(255, 255, 255)|1px solid rgb(20, 33, 61)|rgb(20, 33, 61)|600" && P.focused, JSON.stringify(P));
+  check(`UAE ${width}: under a screen of scrolling the banner stays open; past it, a 36px "Cookie settings" pill at the bottom-left, white/#14213D; no focus ring on it for a visitor who never used the keyboard`,
+    !early && P && P.h === 36 && !P.text && P.left === edge && P.bottomGap <= 32 && P.style === "rgb(255, 255, 255)|1px solid rgb(20, 33, 61)|rgb(20, 33, 61)|600" && !P.focused, JSON.stringify(P));
   check(`UAE ${width}: collapsing records no choice (no bs_consent cookie, no consent update)`, await noChoice(p));
+  check(`UAE ${width}: a keyboard visitor who tabbed into the banner follows it to the pill`, await keyboardCollapse(width));
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/collapsed-AE-${width}.png` });
   await p.click(`xpath/.//button[normalize-space()="Cookie settings"]`);
   await wait(400);
