@@ -9,7 +9,7 @@ import { BASE, blockTags, launch, wait } from "./common.mjs";
 const SHOTS = process.argv[3] || "";
 const NAME = "TEST AUDIT - DELETE", PHONE = "+971500000000", EMAIL = "test-audit@xerebo.com";
 const KEYS = ["ad_storage", "analytics_storage", "ad_user_data", "ad_personalization"];
-const TEXT_ON = "We use cookies with Google and Meta to measure visits and our ads. If you continue without choosing, they stay on. You can reject them now, or any time in Cookie Settings.";
+const TEXT_ON = "We use cookies with Google and Meta to measure visits and ads. They stay on unless you reject them.";
 const TEXT_OPT_IN = "We use cookies with Google and Meta to measure visits and our ads. Choose Accept all or Reject all.";
 const GEO = { AE: { eu: false, country: "AE" }, DE: { eu: true, country: "DE" } };
 const b = await launch();
@@ -70,7 +70,9 @@ const banner = (p) => p.evaluate(() => {
     text: t.querySelector("p")?.textContent.replace(/\s+/g, " ").trim(),
     same: !!a && !!r && box(a) === box(r),
     privacy: !!t.querySelector("a[href='/privacy']"),
-    manage: [...t.querySelectorAll("button")].some((x) => x.textContent.trim() === "Manage preferences"),
+    manage: [...t.querySelectorAll("button")].some((x) => x.textContent.trim() === "Cookie Settings" && x.getAttribute("aria-expanded") === "false"),
+    // White, 1px #14213D border, #14213D text, weight 600.
+    style: a && (({ backgroundColor, borderTopWidth, borderTopStyle, borderTopColor, color, fontWeight }) => [backgroundColor, `${borderTopWidth} ${borderTopStyle} ${borderTopColor}`, color, fontWeight].join("|"))(getComputedStyle(a)),
   };
 });
 /** The card's measured layout. */
@@ -83,8 +85,8 @@ const layout = (p) => p.evaluate(() => {
     left: Math.round(c.left), rightGap: Math.round(innerWidth - c.right), bottomGap: Math.round(innerHeight - c.bottom), w: Math.round(c.width),
     bg: cs.backgroundColor, border: `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`, radius: cs.borderRadius, pad: cs.padding,
     font: `${ts.fontSize}/${ts.lineHeight}`, color: ts.color, linkFont: getComputedStyle(links).fontSize,
-    btnH: btns.map((b) => Math.round(b.height)),
-    oneRow: btns.every((b) => b.top < lr.bottom && b.bottom > lr.top), linksLeft: btns.every((b) => b.left > lr.right),
+    btnH: btns.map((b) => Math.round(b.height)), h: Math.round(c.height), widthsEqual: btns.length === 2 && Math.abs(btns[0].width - btns[1].width) < 1,
+    oneRow: btns.every((b) => b.top < lr.bottom && b.bottom > lr.top), linksLeft: btns.every((b) => b.left > lr.right), maxW: getComputedStyle(t.parentElement).maxWidth,
     linksOneLine: lr.height <= parseFloat(getComputedStyle(links).lineHeight) + 1, linksBelowText: lr.top >= txt.getBoundingClientRect().bottom,
     halves: btns.every((b) => Math.abs(b.width - (c.width - 30) / 2) < 6), sideBySide: btns.length === 2 && Math.round(btns[0].top) === Math.round(btns[1].top),
     focused: document.activeElement === t,
@@ -176,18 +178,114 @@ for (const [country, label] of [["AE", "UAE"], ["DE", "Europe"]]) {
       check(`${label}, no choice: Meta ${country === "AE" ? "granted" : "left off"}, Clarity ${country === "AE" ? "released" : "held"}`, JSON.stringify(await fbq(p)) === (country === "AE" ? '["grant"]' : "[]") && (await clarityOn(p)) === (country === "AE"));
     }
     check(`${label} ${width}: banner wording exact`, bn?.text?.startsWith(country === "AE" ? TEXT_ON : TEXT_OPT_IN), bn?.text);
-    check(`${label} ${width}: Accept all and Reject all same size and style; Privacy Policy and Manage preferences present`, bn?.same && bn?.privacy && bn?.manage, JSON.stringify(bn));
+    check(`${label} ${width}: Accept all and Reject all same size and style; Privacy Policy and Cookie Settings (aria-expanded) present`, bn?.same && bn?.privacy && bn?.manage, JSON.stringify(bn));
+    check(`${label} ${width}: buttons white, 1px #14213D border, #14213D text, weight 600`, bn?.style === "rgb(255, 255, 255)|1px solid rgb(20, 33, 61)|rgb(20, 33, 61)|600", bn?.style);
     const L = await layout(p);
     if (width === 1440)
-      check(`${label} 1440: bottom-left card 24px in, max 520px, white, #E9DFD5 border, radius 16, padding 16/20, text 14px/21px #3C4659, links 13px and both 40px buttons on one row`,
-        L.left === 24 && L.bottomGap === 24 && L.w <= 520 && L.bg === "rgb(255, 255, 255)" && L.border === "1px solid rgb(233, 223, 213)" && L.radius === "16px" && L.pad === "16px 20px" && L.font === "14px/21px" && L.color === "rgb(60, 70, 89)" && L.linkFont === "13px" && L.btnH.every((h) => h === 40) && L.oneRow && L.linksLeft, JSON.stringify(L));
+      check(`${label} 1440: bottom-left card 24px in, max-width 440px, white, #E9DFD5 border, radius 16, text 14px/21px #3C4659, links on one line under the text with both 38px buttons to their right on the same row`,
+        L.left === 24 && L.bottomGap === 24 && L.maxW === "440px" && L.w <= 440 && L.bg === "rgb(255, 255, 255)" && L.border === "1px solid rgb(233, 223, 213)" && L.radius === "16px" && L.font === "14px/21px" && L.color === "rgb(60, 70, 89)" && L.linkFont === "13px" && L.linksOneLine && L.linksBelowText && L.btnH.every((h) => h === 38) && L.widthsEqual && L.oneRow && L.linksLeft, JSON.stringify(L));
     else
-      check(`${label} 390: full-width bar, 12px sides, text 13px, links on one line under the text, two half-width 44px buttons side by side`,
-        L.left === 12 && L.rightGap === 12 && L.font.startsWith("13px/") && L.linksOneLine && L.linksBelowText && L.btnH.every((h) => h === 44) && L.halves && L.sideBySide, JSON.stringify(L));
+      check(`${label} 390: full-width bar, 12px sides, card at most 130px high, padding 12px 14px, text 13px/1.45, links stacked left of two equal 40px buttons in one row under the text`,
+        L.left === 12 && L.rightGap === 12 && L.h <= 130 && L.pad === "12px 14px" && L.font === "13px/18.85px" && L.linksBelowText && L.btnH.every((h) => h === 40) && L.widthsEqual && L.sideBySide && L.oneRow && L.linksLeft, JSON.stringify(L));
+    if (width === 1440) {
+      // Hover: #FBF6F1 on both (one class).
+      const hov = [];
+      for (const l of ["Reject all", "Accept all"]) {
+        await p.hover(`xpath/.//button[normalize-space()="${l}"]`);
+        await wait(300);
+        hov.push(await p.evaluate(() => getComputedStyle(document.querySelector("button:hover")).backgroundColor));
+      }
+      await p.mouse.move(0, 0);
+      check(`${label} 1440: hover background #FBF6F1 on both buttons`, hov.every((c) => c === "rgb(251, 246, 241)"), hov.join(", "));
+      await p.evaluate(() => document.getElementById("consent-title").closest("[role=region]").focus());
+    }
     check(`${label} ${width}: focus is on the banner; Tab reaches Reject all and Accept all`, L.focused && (await tabReaches(p, ["Reject all", "Accept all"])));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/banner-${country}-${width}.png` });
     await ctx.close();
   }
+}
+
+// ── 1b. 360 wide: the card still fits in 130px with either text.
+for (const country of ["AE", "DE"]) {
+  const ctx = await b.createBrowserContext();
+  const p = await visit(ctx, country, "/services", 360);
+  const L = await layout(p);
+  check(`${country} 360: card height at most 130px, buttons in one row`, L.h <= 130 && L.sideBySide, `${L.h}px`);
+  await ctx.close();
+}
+
+// ── 1c. Collapse (outside the EEA/UK/CH only): more than a screen of scrolling from where the banner appeared turns it
+// into a "Cookie settings" pill, recording no choice. The pill reopens it, and it then stays open.
+const pill = (p) => p.evaluate(() => {
+  const t = document.getElementById("consent-title")?.closest("[role=region]");
+  const btn = t && [...t.querySelectorAll("button")].find((x) => x.textContent.trim() === "Cookie settings");
+  if (!btn) return null;
+  const r = btn.getBoundingClientRect(), cs = getComputedStyle(btn);
+  return { h: Math.round(r.height), left: Math.round(r.left), bottomGap: Math.round(innerHeight - r.bottom), text: !!t.querySelector("p"), focused: document.activeElement === btn,
+    style: [cs.backgroundColor, `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`, cs.color, cs.fontWeight].join("|") };
+});
+/** A keyboard visitor: Tab into the banner, then scroll past a screen; focus follows to the pill. */
+async function keyboardCollapse(width) {
+  const ctx = await b.createBrowserContext();
+  const p = await visit(ctx, "AE", "/services", width);
+  await p.keyboard.press("Tab");
+  const inside = await p.evaluate(() => !!document.activeElement?.closest("[aria-labelledby='consent-title']"));
+  await p.evaluate(() => window.scrollBy({ top: innerHeight * 1.3, behavior: "instant" }));
+  await wait(600);
+  const onPill = await p.evaluate(() => document.activeElement?.textContent.trim() === "Cookie settings");
+  await ctx.close();
+  return inside && onPill;
+}
+const noChoice = (p) => p.evaluate(() => !document.cookie.includes("bs_consent=") && !(window.dataLayer || []).some((e) => e && typeof e === "object" && "length" in e && e[0] === "consent" && e[1] === "update"));
+const scrollScreens = async (p, n) => { await p.evaluate((k) => window.scrollBy({ top: innerHeight * k, behavior: "instant" }), n); await wait(600); };
+for (const width of [390, 1440]) {
+  const ctx = await b.createBrowserContext();
+  const p = await visit(ctx, "AE", "/services", width);
+  await scrollScreens(p, 0.8);
+  const early = await pill(p);
+  await scrollScreens(p, 0.5);
+  const P = await pill(p);
+  const edge = width < 900 ? 12 : 24;
+  check(`UAE ${width}: under a screen of scrolling the banner stays open; past it, a 36px "Cookie settings" pill at the bottom-left, white/#14213D; no focus ring on it for a visitor who never used the keyboard`,
+    !early && P && P.h === 36 && !P.text && P.left === edge && P.bottomGap <= 32 && P.style === "rgb(255, 255, 255)|1px solid rgb(20, 33, 61)|rgb(20, 33, 61)|600" && !P.focused, JSON.stringify(P));
+  check(`UAE ${width}: collapsing records no choice (no bs_consent cookie, no consent update)`, await noChoice(p));
+  check(`UAE ${width}: a keyboard visitor who tabbed into the banner follows it to the pill`, await keyboardCollapse(width));
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/collapsed-AE-${width}.png` });
+  await p.click(`xpath/.//button[normalize-space()="Cookie settings"]`);
+  await wait(400);
+  const bn = await banner(p), L = await layout(p);
+  await scrollScreens(p, 3);
+  check(`UAE ${width}: tapping the pill reopens the full banner with focus on it; it then stays open while scrolling`, bn?.text === TEXT_ON && L.focused && !(await pill(p)) && (await banner(p))?.text === TEXT_ON, JSON.stringify(bn));
+  await ctx.close();
+}
+{
+  const ctx = await b.createBrowserContext();
+  const p = await visit(ctx, "DE", "/services", 390);
+  await scrollScreens(p, 3);
+  check("Europe 390: scrolling never collapses the banner", !(await pill(p)) && (await banner(p))?.text === TEXT_OPT_IN);
+  await ctx.close();
+}
+{
+  const ctx = await b.createBrowserContext();
+  const p = await visit(ctx, "AE", "/services", 390);
+  await scrollScreens(p, 1.5);
+  const was = !!(await pill(p));
+  // The footer control (the banner's own "Cookie Settings" is not rendered while collapsed).
+  await click(p, "Cookie Settings");
+  await wait(400);
+  const prefs = await p.evaluate(() => document.querySelectorAll("[aria-labelledby='consent-title'] [role=switch]").length);
+  check("UAE: footer Cookie Settings reopens the full banner with preferences from the collapsed pill", was && (await banner(p))?.text === TEXT_ON && prefs === 2);
+  await ctx.close();
+}
+{
+  // WebKit lost the Tab starting point when the focused banner went away; the banner now blurs first. Chrome check.
+  const ctx = await b.createBrowserContext();
+  const p = await visit(ctx, "AE", "/services", 1440);
+  await p.click(`xpath/.//button[normalize-space()="Accept all"]`);
+  await wait(300);
+  await p.keyboard.press("Tab");
+  check("after Accept all (real click), Tab moves focus to a page element", await p.evaluate(() => document.activeElement && document.activeElement !== document.body));
+  await ctx.close();
 }
 
 // ── 2. Choices, persistence and enhanced conversions on both forms.
