@@ -19,7 +19,7 @@ const STAPE_LOADER = `!function(){"use strict";function l(e){for(var t=e,r=0,n=d
 
 /** GTM must only run on the real site, so previews and localhost don't pollute GA4/Ads. */
 function gtmAllowed(): boolean {
-  if (process.env.NEXT_PUBLIC_ENABLE_GTM === "true") return true;
+  if (process.env.NEXT_PUBLIC_ENABLE_GTM === "true" || process.env.BS_GTM_PREVIEW === "1") return true;
   if (typeof window === "undefined") return false;
   const host = window.location.hostname;
   return host === "best-solution.ae" || host.endsWith(".best-solution.ae");

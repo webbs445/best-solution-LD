@@ -77,6 +77,8 @@ export function CookieConsentBanner() {
   }, []);
 
   const commit = (next: ConsentChoices) => {
+    // WebKit loses its Tab position if the focused element is removed: blur first, so Tab carries on through the page.
+    if (cardRef.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     setConsent(next);
     setOpen(false);
     setShowPrefs(false);

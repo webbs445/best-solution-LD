@@ -27,7 +27,8 @@ async function visit(ctx, country, path, width = 1440) {
   await blockTags(p, (r) => {
     const url = r.url();
     if (!url.startsWith(BASE) && !/^(data|blob):/.test(url)) return r.abort(), true;
-    if (url.includes("/api/geo")) return r.respond({ status: 200, contentType: "application/json", body: JSON.stringify(GEO[country]) }), true;
+    // "HANG": /api/geo never answers, so the 1-second wait at submit runs out.
+    if (url.includes("/api/geo")) return country === "HANG" ? true : (r.respond({ status: 200, contentType: "application/json", body: JSON.stringify(GEO[country]) }), true);
     if (url.includes("/api/ad-landing")) return r.respond({ status: 204 }), true;
     if (r.method() === "POST" && /\/api\//.test(url)) {
       p.api.push(JSON.parse(r.postData() || "{}"));
@@ -227,6 +228,47 @@ for (const form of ["accounting", "services"]) {
       if (SHOTS && form === "services" && country === "AE") await p.screenshot({ path: `${SHOTS}/after-${granted ? "accept" : "reject"}-services.png` });
       await ctx.close();
     }
+  }
+}
+
+// ── 2b. /accounting-new: the bottom form and the pop-up (opened from the FAQ) use the same consent-aware conversions.
+// Clicks and typing go through the DOM, so the banner (still open in the no-choice cases) never takes them.
+const ACC_NEW = "/accounting-new";
+async function accNewSubmit(p, where) {
+  const root = where === "popup" ? "dialog.an-dlg" : "#quote";
+  if (where === "popup") {
+    await p.$eval("#questions .s8-go", (e) => e.click());
+    await p.waitForSelector("dialog.an-dlg[open]", { timeout: 15000 });
+    await wait(500);
+  }
+  const next = () => p.$eval(`${root} .s9-next`, (b) => b.click());
+  await p.$$eval(`${root} .s9-c`, (bs) => bs.find((b) => b.textContent.trim() === "Not sure yet").click());
+  await next();
+  await wait(300);
+  await p.$$eval(`${root} .s9-chips.s`, (rows) => rows.forEach((row) => row.querySelector("button").click()));
+  await next();
+  await wait(300);
+  const pre = where === "popup" ? "an-d" : "an-q";
+  for (const [id, v] of [["name", NAME], ["phone", "500000000"], ["email", EMAIL]]) {
+    await p.focus(`#${pre}-${id}`);
+    await p.keyboard.type(v);
+  }
+  await next();
+}
+for (const where of ["bottom", "popup"]) {
+  for (const [label, country, choice] of [["UAE no choice", "AE", null], ["Europe no choice", "DE", null], ["UAE Reject all", "AE", "Reject all"], ["geo not answering", "HANG", null]]) {
+    const ctx = await b.createBrowserContext();
+    const p = await visit(ctx, country, ACC_NEW);
+    if (choice) { await click(p, choice); await wait(300); }
+    await accNewSubmit(p, where);
+    const c = await conversions(p);
+    const one = c.n === 1 && p.api.length === 1 && c.eventId === p.api[0]?.event_id && /^evt_/.test(c.eventId || "");
+    check(`accounting-new ${where}, ${label}: exactly one form_submit, event_id = the lead's`, one, `${c.n} form_submit / ${p.api.length} lead / ${c.eventId}`);
+    if (country === "AE" && !choice)
+      check(`accounting-new ${where}, ${label}: user_data on form_submit and generate_lead (ad_user_data Granted)`, c.fsUser?.email === EMAIL && c.fsUser?.phone === PHONE && c.glUser?.email === EMAIL, JSON.stringify(c.fsUser ? Object.keys(c.fsUser) : null));
+    else
+      check(`accounting-new ${where}, ${label}: no user_data and no email or number anywhere in the dataLayer`, c.fsUser === null && c.glUser === null && !c.raw.includes(EMAIL) && !c.raw.includes("500000000"));
+    await ctx.close();
   }
 }
 
