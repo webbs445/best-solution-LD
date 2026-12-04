@@ -71,13 +71,19 @@ const accNext = (p) => p.$eval("#quote .s9-next", (b) => b.click());
 await run("Accounting quote form", "/accounting", {
   // Step 1 "Not sure yet", step 2 the first chip in each row, then the contact step.
   toContact: async (p) => {
+    // Each step waits for its own state, not a fixed time: a first, cold load can take longer to hydrate.
+    const ready = () => p.waitForFunction(() => document.querySelector("#quote .s9-next")?.disabled === false, { timeout: 15000 });
+    await p.waitForFunction(() => document.querySelectorAll("#quote .s9-c").length > 0, { timeout: 15000 });
     await p.$$eval("#quote .s9-c", (bs) => bs.find((x) => x.textContent.trim() === "Not sure yet").click());
+    await ready();
     await accNext(p);
-    await wait(300);
+    await p.waitForSelector("#quote .s9-chips.s", { visible: true, timeout: 15000 });
     await p.$$eval("#quote .s9-chips.s", (rows) => rows.forEach((row) => row.querySelector("button").click()));
+    await ready();
     await accNext(p);
-    await wait(300);
-    if (!(await p.$("#an-q-name"))) throw new Error("accounting: contact step not reached");
+    await p.waitForSelector("#an-q-name", { visible: true, timeout: 15000 }).catch(() => {
+      throw new Error("accounting: contact step not reached");
+    });
   },
   submit: accNext,
   fill: fillIds("#an-q-name", "#an-q-phone", "#an-q-email", "500000000"),
