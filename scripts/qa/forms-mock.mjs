@@ -65,22 +65,22 @@ const fillIds = (n, ph, em, phone = PHONE) => async (p) => {
 };
 const submitIn = (formSel) => (p) => p.evaluate((sel) => document.querySelector(sel).querySelector("button[type=submit]").click(), formSel);
 
+// /accounting: the quote section at the bottom (its own checks are in accounting-new.mjs). The send button stays
+// disabled until the contact step is complete, so the empty submit is a click on a disabled button.
+const accNext = (p) => p.$eval("#quote .s9-next", (b) => b.click());
 await run("Accounting quote form", "/accounting", {
-  open: async (p) => {
-    await p.evaluate(() => document.getElementById("contact").scrollIntoView());
-    await wait(600);
-  },
-  // Three steps: pick a service (moves on by itself), answer the details, continue to the contact step.
+  // Step 1 "Not sure yet", step 2 the first chip in each row, then the contact step.
   toContact: async (p) => {
-    await p.click("#leadForm .pane.on .tiles label");
-    await wait(1200);
-    for (const n of ["volume", "software", "state"]) await p.evaluate((x) => document.querySelector(`#leadForm .pane.on input[name=${x}]`)?.closest("label")?.click(), n);
-    await p.click("#leadForm button[type=submit]");
-    await wait(1000);
-    if (!(await p.evaluate(() => !!document.querySelector("#leadForm .pane.on #f-name")))) throw new Error("accounting: contact step not reached");
+    await p.$$eval("#quote .s9-c", (bs) => bs.find((x) => x.textContent.trim() === "Not sure yet").click());
+    await accNext(p);
+    await wait(300);
+    await p.$$eval("#quote .s9-chips.s", (rows) => rows.forEach((row) => row.querySelector("button").click()));
+    await accNext(p);
+    await wait(300);
+    if (!(await p.$("#an-q-name"))) throw new Error("accounting: contact step not reached");
   },
-  submit: submitIn("#leadForm"),
-  fill: fillIds("#f-name", "#f-phone", "#f-email"),
+  submit: accNext,
+  fill: fillIds("#an-q-name", "#an-q-phone", "#an-q-email", "500000000"),
 });
 
 await run("/consult form", "/consult", {

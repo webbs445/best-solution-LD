@@ -113,23 +113,8 @@ const type = async (p, sel, v) => {
   await p.type(sel, v);
 };
 const FORMS = {
-  accounting: {
-    path: "/accounting",
-    async submit(p) {
-      // Instant: the page scrolls smoothly, and a click mid-scroll misses the tile.
-      await p.evaluate(() => document.getElementById("contact").scrollIntoView({ behavior: "instant" }));
-      await wait(600);
-      await p.click("#leadForm .pane.on .tiles label");
-      await wait(1200);
-      for (const n of ["volume", "software", "state"]) await p.evaluate((x) => document.querySelector(`#leadForm .pane.on input[name=${x}]`)?.closest("label")?.click(), n);
-      await p.click("#leadForm button[type=submit]");
-      await wait(1000);
-      await type(p, "#f-name", NAME);
-      await type(p, "#f-phone", PHONE);
-      await type(p, "#f-email", EMAIL);
-      await p.evaluate(() => document.querySelector("#leadForm button[type=submit]").click());
-    },
-  },
+  // The quote section at the bottom of /accounting (the pop-up is covered in section 2b).
+  accounting: { path: "/accounting", submit: (p) => accNewSubmit(p, "bottom") },
   services: {
     path: "/services",
     async submit(p) {
@@ -329,9 +314,9 @@ for (const form of ["accounting", "services"]) {
   }
 }
 
-// ── 2b. /accounting-new: the bottom form and the pop-up (opened from the FAQ) use the same consent-aware conversions.
+// ── 2b. /accounting (built as /accounting-new): the bottom form and the pop-up (opened from the FAQ) use the same consent-aware conversions.
 // Clicks and typing go through the DOM, so the banner (still open in the no-choice cases) never takes them.
-const ACC_NEW = "/accounting-new";
+const ACC_NEW = "/accounting";
 async function accNewSubmit(p, where) {
   const root = where === "popup" ? "dialog.an-dlg" : "#quote";
   if (where === "popup") {

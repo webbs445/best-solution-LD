@@ -1,7 +1,10 @@
-// /accounting-new browser checks. Every outside host is blocked and /api/accounting is answered inside the browser
-// (success or a 422), so nothing reaches the ERP. Test data only.
-// Checks: no sideways scroll at 360 to 1920; CLS on load; quote form gating, Back keeping answers, focus on the step
-// heading, inline errors, a mocked success (stamp, "Request received.", the lead body) and a mocked 422; no name,
+// /accounting browser checks (built as /accounting-new, which now redirects here; the file keeps its name). Every
+// outside host is blocked and /api/accounting is answered inside the browser (success, not created, or a 422), so
+// nothing reaches the ERP. Test data only.
+// Checks: no sideways scroll at 360 to 1920; the phone header inside the screen at 320, 375 and 390; the hero report
+// filled 1 s after load (and with reduced motion); CLS on load; quote form gating, Back keeping answers, focus on the
+// step heading, inline errors, a mocked success (stamp, "Request received.", the lead body), a lead the server did not
+// create (no conversion events) and a mocked 422; no name,
 // number or email in any acc_* event, and user_data on form_submit / generate_lead (enhanced conversions); the books
 // check and the whole form by keyboard; axe (WCAG 2.1 AA) at 390 and 1440; screenshots of every section at 390 and
 // 1440 and of the form at each step.
@@ -12,7 +15,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { BASE, BLOCKED_HOSTS, blockTags, launch, wait } from "./common.mjs";
 
-const PATH = "/accounting-new";
+const PATH = "/accounting";
 const SHOTS = process.argv[3] || "";
 const ENGINE = process.env.QA_ENGINE || "chrome";
 const PW = ENGINE !== "chrome";
@@ -40,6 +43,7 @@ async function open(width, { api = "ok", reduced = false, consent = true, geo = 
     if (geo && url.includes("/api/geo")) return { status: 200, body: JSON.stringify(geo) };
     if (method === "POST" && url.includes("/api/accounting")) {
       leads.push(JSON.parse(body || "{}"));
+      if (api === "dup") return { status: 200, body: '{"ok":true,"created":false}' };
       return api === "ok" ? { status: 200, body: '{"ok":true,"created":true}' } : { status: 422, body: '{"error":"invalid_fields","fields":["email_id"]}' };
     }
     return null;
@@ -124,6 +128,53 @@ for (const w of [360, 390, 768, 1024, 1440, 1920]) {
     await close(p2);
   }
   await close(p);
+}
+
+// 1b. Phone header: under 480px only the logo and "Get my quote"; nothing in it past the right edge, no sideways scroll.
+for (const w of [320, 375, 390]) {
+  const p = await open(w);
+  const r = await p.evaluate(() => {
+    const els = [...document.querySelectorAll(".an-hd *")].filter((e) => e.getClientRects().length);
+    return {
+      over: els.filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.className?.baseVal ?? e.className ?? e.tagName),
+      links: els.filter((e) => e.matches("a, summary")).map((e) => e.getAttribute("aria-label") || e.innerText.trim()),
+      sw: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  check(`${w}: no header element past the right edge`, r.over.length === 0, r.over.join(", "));
+  check(`${w}: header is the logo and "Get my quote" only`, r.links.join(" | ") === "Best Solution, back to top | Get my quote", r.links.join(" | "));
+  check(`${w}: no sideways scroll at the top`, r.sw <= 0, `${r.sw}px`);
+  await close(p);
+}
+
+// 1c. Hero: the finished one-page report (net profit 29,530) is what shows 1 s after load; with reduced motion it
+// stays there.
+const heroReport = (p, w) =>
+  p.evaluate((desk) => {
+    const r = document.querySelector(desk ? ".s1-desk .s1-rep.is-on .s1-report" : ".s1-phone .s1-layer.is-on .s1-report");
+    const vis = !!r && getComputedStyle(r.closest(desk ? ".s1-rep" : ".s1-layer")).opacity === "1";
+    return vis && r.innerText.includes("29,530") && r.innerText.includes("148,200");
+  }, w >= 900);
+for (const w of [390, 1440]) {
+  const ctx = await b.createBrowserContext();
+  const p = await ctx.newPage();
+  await p.setViewport({ width: w, height: w < 768 ? 844 : 900, isMobile: w < 768, hasTouch: w < 768 });
+  await blockTags(p, (r) => (BLOCKED_HOSTS.test(r.url()) || (!r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url())) ? (r.abort(), true) : false));
+  await p.goto(`${BASE}${PATH}`, { waitUntil: "load", timeout: 180000 });
+  await wait(1000);
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/hero-1s-${w}.png` });
+  if (w < 900) {
+    // On phones the band is below the first screen.
+    await p.$eval(".s1-phone", (e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/hero-1s-${w}-band.png` });
+  }
+  check(`${w}: hero report filled 1 s after load`, await heroReport(p, w));
+  await close(p);
+  const rm = await open(w, { reduced: true });
+  if (w < 900) await rm.$eval(".s1-phone", (e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  await wait(6000);
+  check(`${w}: reduced motion, hero report still the finished one after 6 s`, await heroReport(rm, w));
+  await close(rm);
 }
 
 // 2. The quote form: gating, Back, focus, inline errors, mocked success, no personal data in the dataLayer.
@@ -229,6 +280,28 @@ for (const w of WIDTHS) {
   check("422: no success state", !(await p.$(".s9-done")));
   check("422: typed details kept", (await p.$eval("#an-q-name", (e) => e.value)) === NAME);
   check("422: no acc_quote_submit", !(await p.evaluate(() => JSON.stringify(window.dataLayer || []))).includes("acc_quote_submit"));
+  await close(p);
+}
+
+// 3b. The server answers but did not create a lead (created: false): no form_submit, generate_lead or acc_quote_submit.
+{
+  const p = await open(1440, { api: "dup" });
+  await toQuote(p);
+  await clickChip(p, "Not sure yet");
+  await p.click(".s9-next");
+  await wait(150);
+  await clickRow(p, 0, "Under 50");
+  await clickRow(p, 1, "Excel");
+  await clickRow(p, 2, "Up to date");
+  await p.click(".s9-next");
+  await wait(150);
+  await p.type("#an-q-name", NAME);
+  await p.type("#an-q-phone", PHONE);
+  await p.type("#an-q-email", EMAIL);
+  await p.click(".s9-next");
+  await wait(1500);
+  const ev = await p.evaluate(() => (window.dataLayer || []).map((e) => e?.event).filter((e) => ["form_submit", "generate_lead", "acc_quote_submit"].includes(e)));
+  check("not created: the lead was sent once, no conversion events", p.leads.length === 1 && ev.length === 0, `${p.leads.length} lead / ${ev.join(",")}`);
   await close(p);
 }
 
@@ -527,10 +600,11 @@ for (const w of [360, 390, 1024, 1440, 1920]) {
   } else {
     check(`${w}: after the hero, bottom bar shown`, past.bar);
     const parts = await p.evaluate(() => {
-      const q = document.querySelector(".an-bar-q"), wa = document.querySelector(".an-bar-w"), r = wa.getBoundingClientRect();
-      return { qHref: q.getAttribute("href"), qText: q.textContent.trim(), wa: [Math.round(r.width), Math.round(r.height)].join("x"), label: wa.getAttribute("aria-label"), waHref: wa.getAttribute("href"), qLeft: q.getBoundingClientRect().right <= r.left };
+      const q = document.querySelector(".an-bar-q"), c = document.querySelector(".an-bar-c"), wa = document.querySelector(".an-bar-w");
+      const r = wa.getBoundingClientRect(), rc = c.getBoundingClientRect(), sq = (x) => [Math.round(x.width), Math.round(x.height)].join("x");
+      return { qHref: q.getAttribute("href"), qText: q.textContent.trim(), wa: sq(r), call: sq(rc), label: wa.getAttribute("aria-label"), waHref: wa.getAttribute("href"), callHref: c.getAttribute("href"), order: q.getBoundingClientRect().right <= rc.left && rc.right <= r.left, right: r.right <= innerWidth };
     });
-    check(`${w}: bar = "Get my quote" left, 52px WhatsApp square right`, parts.qHref === "#quote" && parts.qText === "Get my quote" && parts.wa === "52x52" && parts.label === "WhatsApp" && /^https:\/\/wa\.me\//.test(parts.waHref) && parts.qLeft, JSON.stringify({ ...parts, waHref: parts.waHref?.slice(0, 16) }));
+    check(`${w}: bar = "Get my quote", then 52px call and WhatsApp squares, all inside the screen`, parts.qHref === "#quote" && parts.qText === "Get my quote" && parts.wa === "52x52" && parts.call === "52x52" && parts.label === "WhatsApp" && /^https:\/\/wa\.me\//.test(parts.waHref) && /^tel:/.test(parts.callHref) && parts.order && parts.right, JSON.stringify({ ...parts, waHref: parts.waHref?.slice(0, 16) }));
     const foot = await p.$eval(".an-foot", (e) => parseFloat(getComputedStyle(e).paddingBottom));
     check(`${w}: footer bottom padding clears the bar`, foot >= 32 + 72, `${foot}px`);
   }
@@ -775,7 +849,7 @@ for (const w of [360, 390, 1024, 1440, 1920]) {
   if (w < 900) {
     await (PW ? s.goBack({ waitUntil: "commit" }).catch(() => {}) : s.goBack({ timeout: 3000 }).catch(() => {}));
     await wait(600);
-    check(`${w}: back gesture closes the sheet, not the page`, !(await dlgOpen(s)) && s.url().includes("/accounting-new"), s.url());
+    check(`${w}: back gesture closes the sheet, not the page`, !(await dlgOpen(s)) && s.url().includes(PATH), s.url());
   }
   await close(s);
 
