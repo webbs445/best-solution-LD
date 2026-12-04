@@ -554,8 +554,9 @@ for (const w of [390, 768]) {
   const p = await open(w);
   const steps = await sweep(p);
   const clash = steps.filter((s) => s.on && (s.cta || s.plan));
-  const shownMid = steps.some((s) => s.on);
-  check(`sticky bar at ${w}px: never with an in-page CTA or the form on screen, shown mid-page, hidden in the hero`, !clash.length && shownMid && !steps[0].on, `${clash.length} clashes at ${clash.map((s) => s.y).slice(0, 4)}; shown at ${steps.filter((s) => s.on).length} of ${steps.length} steps`);
+  // At 768 x 1024 another button is always on screen, so the bar stays hidden there (as on production); 390 shows it mid-page.
+  const shownMid = w === 768 || steps.some((s) => s.on);
+  check(`sticky bar at ${w}px: never with an in-page CTA or the form on screen, ${w === 768 ? "so hidden while another button is on screen" : "shown mid-page"}, hidden in the hero`, !clash.length && shownMid && !steps[0].on, `${clash.length} clashes at ${clash.map((s) => s.y).slice(0, 4)}; shown at ${steps.filter((s) => s.on).length} of ${steps.length} steps`);
   await p.done();
 }
 {
@@ -724,8 +725,8 @@ for (const w of [1024, 1280, 1440, 1920]) {
 
 // Reviews block: 4.8, stars, "from 225 Google reviews", "Checked December 2026", and "Read them all on Google →" to the
 // Google Maps listing in a new tab. Advisor photos: three, from this site, with their alt text and size, in the navy
-// card and step 2.
-for (const w of [390, 1440]) {
+// card and step 2, on phones too (32 px), without sideways scroll.
+for (const w of [360, 390, 1440]) {
   const p = await open(w);
   await p.evaluate(() => document.getElementById("reviews").scrollIntoView({ block: "start" }));
   await wait(800);
@@ -740,11 +741,11 @@ for (const w of [390, 1440]) {
   const faces = await p.evaluate(() =>
     [".xs-answer-by", ".xs-step-adv"].map((sel) => {
       const imgs = [...document.querySelectorAll(`${sel} .xs-faces img`)];
-      return { sel, alts: imgs.map((i) => i.alt), local: imgs.every((i) => new URL(i.currentSrc || i.src).origin === location.origin), sized: imgs.every((i) => i.getAttribute("width") && i.getAttribute("height")), text: document.querySelector(sel)?.textContent.replace(/\s+/g, " ").trim(), shown: imgs.some((i) => i.offsetParent) };
+      return { sel, alts: imgs.map((i) => i.alt), local: imgs.every((i) => new URL(i.currentSrc || i.src).origin === location.origin), sized: imgs.every((i) => i.getAttribute("width") && i.getAttribute("height")), text: document.querySelector(sel)?.textContent.replace(/\s+/g, " ").trim(), shown: imgs.every((i) => i.offsetParent && i.getBoundingClientRect().width > 0), px: Math.round(imgs[0]?.getBoundingClientRect().height ?? 0), over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     }),
   );
   const ALTS = '["Manula, Business Consultant","Reshma, Business Consultant","Asbiya, Business Consultant"]';
-  check(`advisor photos at ${w}px: three in each place, from this site, alt text, width and height`, faces.every((f) => JSON.stringify(f.alts) === ALTS && f.local && f.sized) && faces[0].text === "Manula, Reshma and Asbiya answer these every day" && faces[1].text === "Manula, Reshma or AsbiyaVideo call or our Business Bay office", JSON.stringify(faces));
+  check(`advisor photos at ${w}px: three visible in each place, from this site, alt text, width and height, no sideways scroll`, faces.every((f) => JSON.stringify(f.alts) === ALTS && f.local && f.sized && f.shown && f.over <= 0 && (w >= 768 || f.px === 32)) && faces[0].text === "Manula, Reshma and Asbiya answer these every day" && faces[1].text === "Manula, Reshma or AsbiyaVideo call or our Business Bay office", JSON.stringify(faces));
   await p.done();
 }
 

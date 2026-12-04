@@ -770,22 +770,6 @@
 .xs .xs-trust-g {display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .xs .xs-trust-g svg {color:var(--copper)}
 
-/* S3 "What's the difference?": inside the card from 768 px (the card grows), a full grid row on phones. */
-.xs .xs-explain-btn {position:relative;z-index:1;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:600 13px var(--font-inter),sans-serif;color:var(--copper-ink);text-decoration:underline;text-underline-offset:3px;text-align:left;cursor:pointer}
-.xs .xs-explain-panel {display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:var(--tint-2);border:1.5px solid var(--dash);border-radius:14px;font-size:14px;line-height:1.5;color:var(--ink)}
-.xs .xs-explain-panel b {color:var(--navy)}
-.xs .xs-explain-panel.is-row {grid-column:1/-1}
-.xs .xs-explain-panel.is-card {display:none}
-.xs .xs-explain-close {align-self:flex-start;min-height:44px;padding:0;border:0;background:none;font:600 13px var(--font-inter),sans-serif;color:var(--copper-ink);text-decoration:underline;cursor:pointer}
-@media (min-width:768px) {
-  .xs .xs-explain-panel.is-row {display:none}
-  .xs .xs-explain-panel.is-card {display:flex}
-}
-@media (min-width:1024px) {
-  .xs .xs-explain-btn {font-size:14px}
-  .xs .xs-explain-panel.is-card {padding:16px 18px;font-size:14.5px}
-}
-
 /* S3 big card (1024 px and up): a small written-plan preview in the spare height above the buttons. It sits in a size
    container: when the space is short it scales down, and when it is very short it is hidden rather than squeezed. */
 .xs .xs-big-preview {display:none}
@@ -1078,7 +1062,9 @@
   .xs .xs-hero-copy .xs-trust {flex-direction:row;flex-wrap:wrap;gap:4px 16px}
 }
 @media (max-width:767px) {
-  .xs .xs-answer-by {display:none}
+  /* Phones: the advisors' photos at 32 px, the line beside them wrapping next to them (S2 card and step 2). */
+  .xs .xs-faces img,.xs .xs-step-adv .xs-faces img {width:32px;height:32px}
+  .xs .xs-answer-by > span:last-child,.xs .xs-step-adv > span:last-child {flex:1 1 0;min-width:0}
 }
 @media (max-width:767px) {
   .xs .xs-answer {min-height:0}
@@ -1287,7 +1273,6 @@
   .xs .xs-small > .xs-small-top {grid-column:1;grid-row:1 / span 2;align-self:start}
   .xs .xs-small > h3 {grid-column:2;grid-row:1;font-size:16px}
   .xs .xs-small > .xs-small-what {grid-column:2;grid-row:2}
-  .xs .xs-small > .xs-explain-btn {grid-column:2;grid-row:3;justify-self:start;position:relative;z-index:1}
   .xs .xs-small > .xs-small-foot {grid-column:3;grid-row:1 / span 2;margin:0;padding:0;border:0}
   .xs .xs-small .xs-tile-act {width:auto}
   .xs .xs-tile-txt {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

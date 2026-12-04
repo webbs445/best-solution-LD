@@ -9,7 +9,7 @@ import { XsCta } from "./XsCta";
 /*
   Section 5 (navy): three steps on a timeline. The copper line fills to the active step on hover or focus, and as the
   section scrolls into view (one step per third). Step 1 chips set the topic, the step 2 toggle the meeting mode.
-  Phones: each step is its title and one line (no chips, advisor row, toggle or WhatsApp preview: the pop-up asks).
+  Phones: each step is its title and one line, plus the advisors' photos in step 2 (no chips, toggle or WhatsApp preview: the pop-up asks).
 */
 export function HowItWorks() {
   const s = useXs();
@@ -101,7 +101,7 @@ export function HowItWorks() {
               <p>
                 {LINES[1]}
               </p>
-              <div className="xs-step-adv t-up">
+              <div className="xs-step-adv">
                 <AdvisorFaces size={44} />
                 <span>
                   <b>{S5_ADVISOR.name}</b>
