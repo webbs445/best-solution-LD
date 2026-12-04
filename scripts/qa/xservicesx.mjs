@@ -137,7 +137,7 @@ if (FIX !== "live") {
 }
 
 
-// Live config (13 reviews): the moving wall at 1024 and 1440, 7 and 6 cards per row (plus the hidden copy), labels without a
+// Live config (11 reviews): the moving wall at 1024 and 1440, 6 and 5 cards per row (plus the hidden copy), labels without a
 // year, Michael's first; the plan button row under it.
 for (const w of [1024, 1440]) {
   const p = await open(w);
@@ -147,7 +147,7 @@ for (const w of [1024, 1440]) {
     const cta = document.querySelector('[data-xs-cta="trust_plan"]'), note = cta?.nextElementSibling;
     return { rows, years: labels.filter((l) => /\d{4}/.test(l)).length, first: document.querySelector("#xs-wall .xs-rby b")?.textContent, cta: !!cta?.offsetParent, note: note?.offsetParent ? note.textContent : "" };
   });
-  check(`13 reviews at ${w}px: the wall, 7 and 6 per row, no years, Michael first`, JSON.stringify(r.rows) === "[7,6]" && !r.years && r.first === "Michael D.", JSON.stringify(r));
+  check(`11 reviews at ${w}px: the wall, 6 and 5 per row, no years, Michael first`, JSON.stringify(r.rows) === "[6,5]" && !r.years && r.first === "Michael D.", JSON.stringify(r));
   check(`plan button row visible at ${w}px`, r.cta && r.note === "Join them. 2 minutes · no obligation", r.note);
   await p.done();
 }
@@ -160,43 +160,15 @@ for (const w of [1024, 1440]) {
   await p.done();
 }
 
-// S3 "What's the difference?": inline in the card from 768 px (chip and link stay visible and clickable), a full row on
-// phones; Escape closes it wherever focus is (also after a mouse open) and returns focus to the button.
+// S3 cards 02-05: one link or button each (the pill), no "What's the difference?"; card 01 keeps its two actions.
 for (const width of [390, 768, 1440]) {
   const p = await open(width);
-  const btn = "#xs-explain-btn";
-  await p.evaluate((s) => document.querySelector(s).scrollIntoView({ behavior: "instant", block: "start" }), btn);
-  await wait(200);
-  const below = () => p.evaluate(() => Math.round(document.querySelector(".xs-notsure").getBoundingClientRect().top));
-  const y0 = await below();
-  await p.click(btn);
-  await wait(250);
   const r = await p.evaluate(() => {
-    const card = document.querySelector("#xs-explain-btn").closest("article");
-    const panel = [...document.querySelectorAll(".xs-explain-panel")].find((x) => x.offsetParent);
-    const hit = (el) => { if (!el || !el.offsetParent) return "hidden"; el.scrollIntoView({ behavior: "instant", block: "center" }); const b = el.getBoundingClientRect(); const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return el.contains(top) ? "ok" : `covered by ${top?.className}`; };
-    const chip = [...card.querySelectorAll("a.xs-chip")].find((x) => x.offsetParent);
-    const link = [...card.querySelectorAll("a.xs-link")].find((x) => x.offsetParent);
-    const grid = document.querySelector(".xs-bento").getBoundingClientRect();
-    return { panel: panel?.className, inCard: card.contains(panel), panelW: Math.round(panel?.getBoundingClientRect().width ?? 0), gridW: Math.round(grid.width), chip: hit(chip), link: link ? hit(link) : "none", desc: [...card.querySelectorAll("p.d-only")].some((x) => x.offsetParent), over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    const cards = [...document.querySelectorAll(".xs-bento > article")];
+    const acts = (c) => [...c.querySelectorAll("a, button")].filter((x) => x.offsetParent).map((x) => x.textContent.replace(/\s+/g, " ").trim());
+    return { first: acts(cards[0]), small: cards.slice(1).map(acts), explain: !!document.getElementById("xs-explain-btn") || document.body.innerText.includes("What's the difference?") };
   });
-  const y1 = await below();
-  const placed = width < 768 ? r.panel?.includes("is-row") && !r.inCard && Math.abs(r.panelW - r.gridW) <= 1 : r.panel?.includes("is-card") && r.inCard && !r.desc;
-  check(`S3 explainer at ${width}px: ${width < 768 ? "full row under the tiles" : "inside the card, in place of the description"}, nothing covered`, placed && r.chip === "ok" && (width < 1024 || r.link === "ok") && r.over <= 0 && y1 > y0, JSON.stringify({ ...r, pushedDown: y1 - y0 }));
-  await p.evaluate(() => document.activeElement?.blur());
-  await p.keyboard.press("Escape");
-  await wait(200);
-  const k = await p.evaluate(() => ({ exp: document.getElementById("xs-explain-btn").getAttribute("aria-expanded"), focus: document.activeElement?.id, panels: [...document.querySelectorAll(".xs-explain-panel")].length }));
-  check(`S3 explainer at ${width}px: Escape after a mouse open closes it and returns focus`, k.exp === "false" && k.focus === "xs-explain-btn" && k.panels === 0, JSON.stringify(k));
-  await p.focus(btn);
-  await p.keyboard.press("Enter");
-  await wait(150);
-  const kOpen = await p.$eval(btn, (b) => b.getAttribute("aria-expanded"));
-  await p.keyboard.press("Escape");
-  await wait(150);
-  check(`S3 explainer at ${width}px: Enter opens, Escape closes`, kOpen === "true" && (await p.$eval(btn, (b) => b.getAttribute("aria-expanded"))) === "false");
-  const ev = (await events(p, "explainer_open")).filter((e) => e.location === "s3");
-  check(`S3 explainer at ${width}px fires xs_explainer_open once per open`, ev.length === 2, String(ev.length));
+  check(`S3 at ${width}px: cards 02-05 each have exactly one link or button, no "What's the difference?"`, r.small.length === 4 && r.small.every((a) => a.length === 1) && !r.explain && r.first.length === 2, JSON.stringify(r));
   await p.done();
 }
 
@@ -242,7 +214,7 @@ for (const width of [390, 768, 1024, 1440]) {
 }
 // Trust on phones and tablets: with 6+ reviews one row flows (transform only), the button pauses and plays it, the
 // swipe row is hidden; the loop copy is hidden from screen readers.
-for (const width of FIX === "live" ? [390, 768] : []) { // live config (13 reviews) only
+for (const width of FIX === "live" ? [390, 768] : []) { // live config (11 reviews) only
   const p = await open(width);
   await p.evaluate(() => document.getElementById("xs-pwall").scrollIntoView({ block: "center" }));
   await wait(300);
@@ -251,7 +223,7 @@ for (const width of FIX === "live" ? [390, 768] : []) { // live config (13 revie
   await wait(700);
   const b2 = await st();
   const shown = await p.evaluate(() => ({ swipe: !!document.querySelector(".xs-swipe")?.offsetParent, copyHidden: document.querySelector("#xs-pwall .xs-wall-copy")?.getAttribute("aria-hidden") === "true", cards: document.querySelectorAll("#xs-pwall .xs-wall-track > .xs-rcard").length }));
-  check(`Trust at ${width}px: one row of reviews flows, swipe row hidden, loop copy hidden from screen readers`, a.anim === "xsMarqL" && a.play === "running" && b2.x < a.x && !shown.swipe && shown.copyHidden && shown.cards === 13, JSON.stringify({ a, b2, ...shown }));
+  check(`Trust at ${width}px: one row of reviews flows, swipe row hidden, loop copy hidden from screen readers`, a.anim === "xsMarqL" && a.play === "running" && b2.x < a.x && !shown.swipe && shown.copyHidden && shown.cards === 11, JSON.stringify({ a, b2, ...shown }));
   await p.click(".xs-trust-pill .xs-wall-toggle");
   await p.mouse.move(0, 0);
   await wait(200);
@@ -615,7 +587,6 @@ for (const w of [390, 768, 1440]) {
   const p = await open(390);
   await p.evaluate(() => [...document.querySelectorAll(".xs-s5 .xs-tchip")].find((b) => b.textContent.trim() === "Holding assets").click());
   await p.evaluate(() => [...document.querySelectorAll(".xs-worry")].find((x) => x.offsetParent)?.click());
-  await p.evaluate(() => document.getElementById("xs-explain-btn")?.click());
   await p.evaluate(() => [...document.querySelectorAll(".xs-qwrap .xs-qchip")][1]?.click());
   await p.evaluate(() => document.querySelector("[data-xs-cta=hero_primary]").click());
   await wait(400);
@@ -626,7 +597,7 @@ for (const w of [390, 768, 1440]) {
   const names = [...new Set(ev.map((e) => e.event))];
   check("no event name on /services starts with xs_", !names.some((n) => n.startsWith("xs_")), names.join(", "));
   const missing = ev.filter((e) => e.page_path !== "/services" || e.page_type !== "landing").map((e) => e.event);
-  const want = ["topic_select", "worry_toggle", "explainer_open", "faq_expand", "consultation_cta_click", "form_start", "form_submit", "generate_lead"];
+  const want = ["topic_select", "worry_toggle", "faq_expand", "consultation_cta_click", "form_start", "form_submit", "generate_lead"];
   check("every event carries page_path /services and page_type landing (own, shared and conversion events)", !missing.length && want.every((n) => names.includes(n)), `missing on: ${[...new Set(missing)].join(", ")} | seen: ${names.join(", ")}`);
   const gl = ev.find((e) => e.event === "generate_lead");
   check("generate_lead keeps its parameters", ["form_id", "lead_type", "page", "service", "topic", "contact_pref", "form_location", "value", "currency"].every((k) => k in gl) && gl.page === "/services", JSON.stringify(gl));
@@ -697,40 +668,83 @@ for (const w of [390, 768, 1440]) {
   }
 }
 
-// Hero on phones: "before you" stays on one line in the H1; the trust row is plain text (no link), fits without
-// sideways scroll, rating line with its aria-label, the two checks side by side from 360 px.
+// Hero on phones: "before you" stays on one line in the H1; the trust row is the three checks as plain text (no
+// link, no rating), fits without sideways scroll, each item whole on its line (wrapping between items only).
+const HERO_ITEMS = ["Office in Business Bay", "In person or by video", "Your written plan the same day"];
 for (const w of [320, 360, 375, 390, 414, 430]) {
   const p = await open(w);
   const r = await p.evaluate(() => {
     const nb = document.querySelector("#xsTitle .xs-nowrap");
     const row = document.querySelector(".xs-proof");
-    const checks = [...row.querySelectorAll(".xs-trust li")].map((li) => Math.round(li.getBoundingClientRect().top));
+    const lis = [...row.querySelectorAll(".xs-trust li")];
     return {
       together: nb?.textContent === "before you" && nb.getClientRects().length === 1,
       links: row.querySelectorAll("a").length,
       fits: row.scrollWidth <= row.clientWidth + 1 && document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-      label: row.querySelector(".xs-stars")?.getAttribute("aria-label"),
-      line: row.querySelector(".xs-proof-line")?.textContent.replace(/\s+/g, " ").trim(),
-      sameLine: checks.length === 2 && checks[0] === checks[1],
+      items: lis.map((li) => li.textContent.trim()),
+      whole: lis.every((li) => li.getBoundingClientRect().height < 26 && li.getBoundingClientRect().right <= row.getBoundingClientRect().right + 1),
+      rating: !!document.querySelector(".xs-hero [data-google-rating], .xs-hero .xs-stars") || /Google review|4\.8/.test(document.querySelector(".xs-hero").innerText),
     };
   });
-  const ok = r.together && !r.links && r.fits && r.label === "Rated 4.8 out of 5 from 225 Google reviews" && r.line === "4.8 · 225 Google reviews" && (w < 360 || r.sameLine);
-  check(`hero at ${w}px: "before you" together, trust row plain text, fits${w >= 360 ? ", checks on one line" : ""}`, ok, JSON.stringify(r));
+  const ok = r.together && !r.links && r.fits && r.whole && !r.rating && JSON.stringify(r.items) === JSON.stringify(HERO_ITEMS);
+  check(`hero at ${w}px: "before you" together, three checks, no rating, wraps cleanly, fits`, ok, JSON.stringify(r));
   await p.done();
 }
 
-// Hero trust row on desktop: one row with a divider from 1280 px (stacked on small laptops), never within 24 px of
-// the plan card, and no link in it.
+// Hero trust row on desktop: the three checks on one line from 1280 px (the 1024 text column is too narrow, so they wrap
+// whole items there), never within 24 px of the plan card, and no link in it.
 for (const w of [1024, 1280, 1440, 1920]) {
   const p = await open(w);
   const r = await p.evaluate(() => {
     const card = document.querySelector(".xs-hcard").getBoundingClientRect();
-    const kids = [...document.querySelectorAll(".xs-proof > *")].map((k) => k.getBoundingClientRect());
-    const trust = document.querySelector(".xs-proof .xs-trust");
-    return { gap: Math.round(card.left - Math.max(...kids.map((k) => k.right))), oneRow: Math.abs(kids[0].top + kids[0].height / 2 - (kids[1].top + kids[1].height / 2)) < 4, divider: getComputedStyle(trust).borderLeftWidth !== "0px", links: document.querySelectorAll(".xs-proof a").length };
+    const lis = [...document.querySelectorAll(".xs-proof .xs-trust li")].map((k) => k.getBoundingClientRect());
+    return { n: lis.length, gap: Math.round(card.left - Math.max(...lis.map((k) => k.right))), oneRow: lis.every((k) => Math.abs(k.top - lis[0].top) < 2), links: document.querySelectorAll(".xs-proof a").length };
   });
-  const ok = r.gap >= 24 && !r.links && (w >= 1280 ? r.oneRow && r.divider : !r.oneRow && !r.divider);
-  check(`hero trust row at ${w}px: ${w >= 1280 ? "one row with a divider" : "stacked"}, clear of the plan card, no link`, ok, JSON.stringify(r));
+  check(`hero trust row at ${w}px: three checks ${w >= 1280 ? "on one line" : "wrapping whole items"}, clear of the plan card, no link`, r.n === 3 && (w < 1280 || r.oneRow) && r.gap >= 24 && !r.links, JSON.stringify(r));
+  await p.done();
+}
+
+// Server HTML: under 250 KB; each review quote once and the two removed ones not at all; the hero card question and the
+// pop-up title are not headings (the first H2 comes before any H3; one H2 says "Tell us where to send it").
+{
+  const html = await (await fetch(BASE + PATH)).text();
+  const kb = Math.round(Buffer.byteLength(html) / 1024);
+  check("/services HTML under 250 KB", kb < 250, `${kb} KB`);
+  const text = html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  const quotes = [...text.matchAll(/data-review-quote="true">“(?:<!-- -->)?([^<]{10,40})/g)].map((m) => m[1]);
+  const counts = quotes.map((q) => text.split(q).length - 1);
+  check("each of the 11 review quotes is in the server HTML once", quotes.length === 11 && counts.every((c) => c === 1), JSON.stringify(counts));
+  check("the reviews by Nurul A. and Mourad H. are not in the server HTML", !text.includes("shortest possible time") && !text.includes("top speed"));
+  const heads = [...html.matchAll(/<(h[1-6])[\s>][\s\S]*?<\/\1>/g)].map((m) => ({ tag: m[1], text: m[0].replace(/<[^>]*>/g, "").trim() }));
+  const firstH2 = heads.findIndex((h) => h.tag === "h2"), firstH3 = heads.findIndex((h) => h.tag === "h3");
+  check("the first H2 comes before any H3", firstH2 >= 0 && (firstH3 < 0 || firstH2 < firstH3), heads.slice(0, 4).map((h) => `${h.tag}:${h.text.slice(0, 30)}`).join(" | "));
+  check('exactly one H2 contains "Tell us where to send it"', heads.filter((h) => h.tag === "h2" && h.text.includes("Tell us where to send it")).length === 1);
+  check('"Where are you right now?" is not a heading', !heads.some((h) => h.text === "Where are you right now?"));
+}
+
+// Reviews block: 4.8, stars, "from 225 Google reviews", "Checked December 2026", and "Read them all on Google →" to the
+// Google Maps listing in a new tab. Advisor photos: three, from this site, with their alt text and size, in the navy
+// card and step 2.
+for (const w of [390, 1440]) {
+  const p = await open(w);
+  await p.evaluate(() => document.getElementById("reviews").scrollIntoView({ block: "start" }));
+  await wait(800);
+  const r = await p.evaluate(() => {
+    const vis = (sel) => [...document.querySelectorAll(sel)].find((x) => x.offsetParent);
+    const box = vis("#reviews .xs-trust-meta") || vis("#reviews .xs-trust-pill");
+    const a = [...box.querySelectorAll("a")].find((x) => x.offsetParent);
+    return { text: box.innerText.replace(/\s+/g, " ").trim(), stars: !!box.querySelector(".xs-stars"), href: a?.href, target: a?.target, rel: a?.rel, link: a?.textContent.replace(/\s+/g, " ").trim() };
+  });
+  const ok = r.text.includes("4.8") && r.stars && r.text.includes("from 225 Google reviews") && r.text.includes("Checked December 2026") && r.link === "Read them all on Google →" && r.href === "https://maps.app.goo.gl/oj6wTSvAcXPfBxCb6" && r.target === "_blank" && r.rel.includes("noopener");
+  check(`reviews block at ${w}px: rating, Checked December 2026, Read them all on Google → (new tab)`, ok, JSON.stringify(r));
+  const faces = await p.evaluate(() =>
+    [".xs-answer-by", ".xs-step-adv"].map((sel) => {
+      const imgs = [...document.querySelectorAll(`${sel} .xs-faces img`)];
+      return { sel, alts: imgs.map((i) => i.alt), local: imgs.every((i) => new URL(i.currentSrc || i.src).origin === location.origin), sized: imgs.every((i) => i.getAttribute("width") && i.getAttribute("height")), text: document.querySelector(sel)?.textContent.replace(/\s+/g, " ").trim(), shown: imgs.some((i) => i.offsetParent) };
+    }),
+  );
+  const ALTS = '["Manula, Business Consultant","Reshma, Business Consultant","Asbiya, Business Consultant"]';
+  check(`advisor photos at ${w}px: three in each place, from this site, alt text, width and height`, faces.every((f) => JSON.stringify(f.alts) === ALTS && f.local && f.sized) && faces[0].text === "Manula, Reshma and Asbiya answer these every day" && faces[1].text === "Manula, Reshma or AsbiyaVideo call or our Business Bay office", JSON.stringify(faces));
   await p.done();
 }
 

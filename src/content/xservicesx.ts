@@ -53,7 +53,7 @@ export const askLink = (text: string, topic?: TopicId | null) => {
 const advisorName = C.advisors[0]?.name ?? null;
 
 /* ─── Hero (the plan card is components/xservicesx/HeroPlanCard, copy in content/heroPlan) ─── */
-export const HERO_TRUST = ["Office in Business Bay", "In person or by video", ...(C.feesInWritingConfirmed ? ["Fees in writing first"] : [])];
+export const HERO_TRUST = ["Office in Business Bay", "In person or by video", "Your written plan the same day", ...(C.feesInWritingConfirmed ? ["Fees in writing first"] : [])];
 
 /* ─── S2 worries: desktop and phone wording ─── */
 export const WORRIES: { text: string; textShort: string; lead: string; rest: string; leadShort: string; restShort: string; tag: string }[] = [
@@ -64,7 +64,13 @@ export const WORRIES: { text: string; textShort: string; lead: string; rest: str
   { text: "What costs show up in year two that nobody mentioned?", textShort: "What costs show up in year two?", lead: "Year one and every year after,", rest: "shown upfront, before you commit.", leadShort: "Year one and after,", restShort: "shown upfront.", tag: "What will year two cost?" },
   { text: "Something else. I'll tell the advisor.", textShort: "Something else. I'll tell the advisor.", lead: "Tell us in your own words,", rest: "in the form or on WhatsApp, and an advisor gives you a clear answer.", leadShort: "Tell us in your own words,", restShort: "and get a clear answer.", tag: "Something else" },
 ];
-export const S2_ADVISOR_LINE = `${advisorName ?? "Best Solution advisors"} answer${advisorName ? "s" : ""} these every day`;
+export const S2_ADVISOR_LINE = `${advisorName ?? "Manula, Reshma and Asbiya"} answer${advisorName ? "s" : ""} these every day`;
+/** The three advisors whose photos sit by the S2 card and step 2 (files in public/team). */
+export const ADVISOR_FACES = [
+  { src: "/team/manuella.webp", alt: "Manula, Business Consultant" },
+  { src: "/team/reshma.webp", alt: "Reshma, Business Consultant" },
+  { src: "/team/asbiya.webp", alt: "Asbiya, Business Consultant" },
+] as const;
 
 /* ─── S3 situations ─── */
 export const S3_BIG = {
@@ -75,11 +81,11 @@ export const S3_BIG = {
   points: ["Where to base it: free zone or mainland", "Year one and yearly costs, in writing", "What to prepare, as a simple checklist"],
   pointsShort: ["Where to base it", "Year one and yearly costs, in writing", "What to prepare"],
 };
-export const S3_CARDS: { topic: TopicId; ctaId: string; icon: IconName; title: string; titleShort: string; what: string; whatShort: string; page: string; cta: string; ctaShort: string }[] = [
-  { topic: "fz_or_mainland", ctaId: "s3_fz_or_mainland", icon: "arrowLeftRight", title: "Free zone or mainland?", titleShort: "Free zone or mainland?", what: "What each one allows, what each costs, and which fits your activity.", whatShort: "What each allows, what each costs.", page: "Free zone or mainland", cta: "Compare my options", ctaShort: "Compare options" },
-  { topic: "holding", ctaId: "s3_plan_structure", icon: "layers", title: "Own several companies or property?", titleShort: "Several companies?", what: "Whether a holding structure fits, and what it keeps separate.", whatShort: "Whether a holding structure fits.", page: "Holding assets", cta: "Plan my structure", ctaShort: "See structures" },
-  { topic: "bookkeeping", ctaId: "s3_bookkeeping", icon: "book", title: "Monthly books", titleShort: "Monthly books", what: "Clean monthly books, matched bank statements, reports you can read.", whatShort: "Monthly books and reports you can read.", page: "Monthly books", cta: "Get my written quote", ctaShort: "Get a quote" },
-  { topic: "corporate_tax", ctaId: "s3_corporate_tax", icon: "percent", title: "Corporate Tax questions", titleShort: "Corporate Tax", what: "Whether it applies to you, your deadlines, and help with your return.", whatShort: "If it applies, your deadlines, your return.", page: "Corporate Tax", cta: "Check my position", ctaShort: "Check my position" },
+export const S3_CARDS: { topic: TopicId; ctaId: string; icon: IconName; title: string; titleShort: string; what: string; whatShort: string; cta: string; ctaShort: string }[] = [
+  { topic: "fz_or_mainland", ctaId: "s3_fz_or_mainland", icon: "arrowLeftRight", title: "Free zone or mainland?", titleShort: "Free zone or mainland?", what: "What each one allows, what each costs, and which fits your activity.", whatShort: "What each allows, what each costs.", cta: "Compare my options", ctaShort: "Compare options" },
+  { topic: "holding", ctaId: "s3_plan_structure", icon: "layers", title: "Own several companies or property?", titleShort: "Several companies?", what: "Whether a holding structure fits, and what it keeps separate.", whatShort: "Whether a holding structure fits.", cta: "Plan my structure", ctaShort: "See structures" },
+  { topic: "bookkeeping", ctaId: "s3_bookkeeping", icon: "book", title: "Monthly books", titleShort: "Monthly books", what: "Clean monthly books, matched bank statements, reports you can read.", whatShort: "Monthly books and reports you can read.", cta: "Get my written quote", ctaShort: "Get a quote" },
+  { topic: "corporate_tax", ctaId: "s3_corporate_tax", icon: "percent", title: "Corporate Tax questions", titleShort: "Corporate Tax", what: "Whether it applies to you, your deadlines, and help with your return.", whatShort: "If it applies, your deadlines, your return.", cta: "Check my position", ctaShort: "Check my position" },
 ];
 
 /* ─── S4 outcomes ─── */
@@ -129,12 +135,14 @@ export const S5_CHIPS: { topic: TopicId; label: string }[] = [
 /** Step 2's advisor row: the first advisor, or the team until advisors are confirmed. */
 export const S5_ADVISOR = C.advisors[0]
   ? { name: C.advisors[0].name, meta: `${C.advisors[0].role} · ${C.advisors[0].languages}` }
-  : { name: "Best Solution advisors", meta: "Video call or our Business Bay office" };
+  : { name: "Manula, Reshma or Asbiya", meta: "Video call or our Business Bay office" };
 export const MODE_NOTE = { video: "We send you a link. Join from anywhere.", office: "Coffee at our office in Business Bay." };
 
 /* ─── S6 ─── */
 export const NO_PREF = `The first available advisor calls you${C.replyTime ? ` ${C.replyTime}` : ""}, in office hours.`;
 export const OFFICE_LINE = C.officeAddress ?? "Business Bay, Dubai";
+/** Reviews needed for the moving wall (Trust); with fewer, a still row. */
+export const WALL_MIN = 6;
 
 /* ─── S8 questions (also the FAQPage JSON-LD) ─── */
 export const FAQ_GROUPS: { label: string; qs: { id: string; q: string; qShort: string; preview: string; a: string; aShort: string }[] }[] = [

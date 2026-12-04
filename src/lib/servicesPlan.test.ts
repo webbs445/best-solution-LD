@@ -120,8 +120,10 @@ describe("XS_CONFIG facts still to confirm", () => {
 });
 
 describe("/xservicesx reviews", () => {
-  it("has the 13 approved reviews, Michael first, and none names Yasmin, Yasmine or Jasmine", () => {
-    expect(XS_CONFIG.reviews).toHaveLength(13);
+  it("has the 11 approved reviews, Michael first, none from Nurul A. or Mourad H., and none names Yasmin, Yasmine or Jasmine", () => {
+    expect(XS_CONFIG.reviews).toHaveLength(11);
+    expect(XS_CONFIG.reviews.map((r) => r.firstNameInitial)).not.toContain("Nurul A.");
+    expect(XS_CONFIG.reviews.map((r) => r.firstNameInitial)).not.toContain("Mourad H.");
     expect(XS_CONFIG.reviews[0].firstNameInitial).toBe("Michael D.");
     expect(XS_CONFIG.reviews.filter((r) => /\b(yasmine?|jasmine)\b/i.test(r.text)).map((r) => r.firstNameInitial)).toEqual([]);
   });

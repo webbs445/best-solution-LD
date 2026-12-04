@@ -43,7 +43,7 @@ export function PlanDialog() {
           </span>
           <div className="xs-dlg-titles">
             <span className="xs-eyebrow xs-on-navy">YOUR WRITTEN PLAN</span>
-            <h2 id="xsDlgTitle">{sent ? "Request sent." : "Tell us where to send it."}</h2>
+            <p id="xsDlgTitle" className="xs-dlg-h">{sent ? "Request sent." : "Tell us where to send it."}</p>
           </div>
           <button type="button" className="xs-dlg-close" aria-label="Close" onClick={() => ref.current?.close()}>
             <Icon name="plus" size={20} strokeWidth={2.4} />

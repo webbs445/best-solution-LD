@@ -1,6 +1,5 @@
 import { CTA_NOTE, DISCLAIMER, HERO_TRUST, PLAN_CTA } from "@/content/xservicesx";
-import { XS_CONFIG as C } from "@/content/xservicesx.config";
-import { Icon, Stars } from "./ui";
+import { Icon } from "./ui";
 import { XsCta, XsWhatsApp } from "./XsCta";
 import { HeroPlanCard } from "./HeroPlanCard";
 
@@ -28,14 +27,6 @@ export function XsHero() {
           </div>
           <span className="xs-micro">{CTA_NOTE}</span>
           <div className="xs-proof">
-            {/* The Google rating as plain text (no box, no link: "Read them all" lives in the Trust section). */}
-            {C.googleRating && C.googleReviewCount && (
-              <p className="xs-proof-line" data-google-rating>
-                <Stars label={`Rated ${C.googleRating} out of 5 from ${C.googleReviewCount} Google reviews`} size={14} />
-                <b>{C.googleRating}</b>
-                <span> · {C.googleReviewCount} Google reviews</span>
-              </p>
-            )}
             <ul className="xs-trust">
               {HERO_TRUST.map((t) => (
                 <li key={t}>

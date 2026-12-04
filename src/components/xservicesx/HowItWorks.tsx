@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MODE_NOTE, S5_ADVISOR, S5_CHIPS, S5_LABELS as LABELS, S5_LINES as LINES, S5_SUB, S5_TITLE, S5_YOUR_CALL } from "@/content/xservicesx";
 import { setXs, useXs, xsTrack } from "./store";
-import { Icon } from "./ui";
+import { AdvisorFaces, Icon } from "./ui";
 import { XsCta } from "./XsCta";
 
 /*
@@ -102,9 +102,7 @@ export function HowItWorks() {
                 {LINES[1]}
               </p>
               <div className="xs-step-adv t-up">
-                <span className="xs-adv-dot" aria-hidden="true">
-                  <Icon name="user" size={20} />
-                </span>
+                <AdvisorFaces size={44} />
                 <span>
                   <b>{S5_ADVISOR.name}</b>
                   <small>{S5_ADVISOR.meta}</small>
