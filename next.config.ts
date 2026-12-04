@@ -14,12 +14,7 @@ const SITELINK_REDIRECTS = [
   { source: "/accounting-new", destination: "/accounting" },
 ];
 
-/* TEMPORARY: preview builds of feat/accounting-new load GTM so tags can be tested there. Built from Vercel's own
-   system variables (always present at build). Never true on Production. Remove before the swap. */
-export const gtmPreview = (env: Record<string, string | undefined>) => env.VERCEL_ENV === "preview" && env.VERCEL_GIT_COMMIT_REF === "feat/accounting-new";
-
 const nextConfig: NextConfig = {
-  env: { BS_GTM_PREVIEW: gtmPreview(process.env) ? "1" : "" },
   // The dashboard reads its page template at run time (its Ad landings view borrows the styles from it too).
   outputFileTracingIncludes: { "/api/ads-report": ["./src/lib/adsReportPage.html"] },
   // Nothing on this subdomain goes in search results: the header also covers images, PDFs and other files the
