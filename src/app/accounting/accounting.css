@@ -169,9 +169,11 @@ html:has(.an) {
   margin: 0;
   flex-basis: 100%;
 }
+/* Desktop: room under the text for the fixed "Cookie settings" pill (24px from the bottom, 36px tall), as /spv does,
+   so at the end of the page the pill sits below the disclaimer instead of over it. */
 @media (min-width: 900px) {
   .an .an-foot {
-    padding: 28px 40px 32px;
+    padding: 28px 40px 96px;
   }
 }
 
