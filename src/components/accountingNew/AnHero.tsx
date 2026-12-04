@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { AN_QUALIFIED } from "@/content/accountingNew";
 import { AnCta, AnWhatsApp } from "./AnLinks";
 import { useInView, useReducedMotion } from "./motion";
 import "./an-s1.css";
@@ -101,15 +102,12 @@ const HOLD_MS = 4000;
 const RESTART_MS = 900;
 
 /* Plays the month, holds the finished page, then starts again, for as long as the band stays on screen. */
-function loopDesk(t: Timers, set: (d: Desk) => void, delay: number, onDone: () => void) {
+function loopDesk(t: Timers, set: (d: Desk) => void, delay: number) {
   t.clear();
   set({ n: 0, done: false });
   for (let i = 1; i <= 6; i++) t.at(delay + i * 520, () => set({ n: i, done: false }));
-  t.at(delay + 7 * 520, () => {
-    set(DESK_END);
-    onDone();
-  });
-  t.at(delay + 7 * 520 + HOLD_MS, () => loopDesk(t, set, RESTART_MS, onDone));
+  t.at(delay + 7 * 520, () => set(DESK_END));
+  t.at(delay + 7 * 520 + HOLD_MS, () => loopDesk(t, set, RESTART_MS));
 }
 
 /* ---------- phone band: one stage at a time, 1 · 2 · 3 buttons ---------- */
@@ -121,7 +119,7 @@ const PH_POS = [[0, 6, -6], [178, 30, 5], [172, 136, -7], [4, 120, 7], [178, 240
 const STEPS = ["1 · Your month", "2 · We record it", "3 · One page"];
 const CAPTIONS = ["Your month, as it arrives", "Every line recorded and matched", "September, on one page"];
 
-function loopPhone(t: Timers, set: Dispatch<SetStateAction<Ph>>, start = 1100) {
+function loopPhone(t: Timers, set: Dispatch<SetStateAction<Ph>>, start: number) {
   t.clear();
   set(PH_START);
   let ms = start;
@@ -137,16 +135,22 @@ function loopPhone(t: Timers, set: Dispatch<SetStateAction<Ph>>, start = 1100) {
 
 function PhoneBand({ reduced }: { reduced: boolean }) {
   const [ref, seen, visible] = useInView<HTMLDivElement>(0.3);
-  const [state, setS] = useState<Ph>(PH_START);
+  // Starts on the finished page (also what the server renders); the loop runs from there.
+  const [state, setS] = useState<Ph>(PH_END);
   // Once the visitor taps 1, 2 or 3 they are in control: the loop stops for good.
   const [manual, setManual] = useState(false);
   const t = useTimers();
   // Reduced motion: show the final stage until the visitor picks a stage themselves.
   const s = reduced && state.busy ? PH_END : state;
+  // Holds the finished page, then loops while on screen; off screen it goes back to the finished page.
   useEffect(() => {
-    if (reduced || manual || !seen || !visible) return t.clear();
-    loopPhone(t, setS);
-    return t.clear;
+    if (reduced || manual || !seen || !visible) return;
+    t.at(HOLD_MS, () => loopPhone(t, setS, RESTART_MS));
+    return () => {
+      t.clear();
+      // Only a run in progress (busy) goes back; a stage the visitor picked (busy false) stays.
+      setS((s) => (s.busy ? PH_END : s));
+    };
   }, [seen, visible, reduced, manual, t]);
 
   const jump = (ph: number) => {
@@ -198,17 +202,19 @@ function PhoneBand({ reduced }: { reduced: boolean }) {
 export function AnHero() {
   const reduced = useReducedMotion();
   const [deskRef, deskSeen, deskVisible] = useInView<HTMLDivElement>(0.3);
-  const [state, setD] = useState<Desk>({ n: 0, done: false });
-  // The answer line under the h1 appears after the first run and then stays, rather than blinking each loop.
-  const [answered, setAnswered] = useState(false);
+  // Starts on the finished month (also what the server renders): the report and its 29,530 are there on load.
+  const [state, setD] = useState<Desk>(DESK_END);
   const t = useTimers();
   // Reduced motion: always the final state, no movement.
   const d = reduced ? DESK_END : state;
-  // Loops only while the band is on screen; scrolling back to it starts a fresh run.
+  // Holds the finished page, then loops while the band is on screen; off screen it goes back to the finished page.
   useEffect(() => {
-    if (reduced || !deskSeen || !deskVisible) return t.clear();
-    loopDesk(t, setD, 600, () => setAnswered(true));
-    return t.clear;
+    if (reduced || !deskSeen || !deskVisible) return;
+    t.at(HOLD_MS, () => loopDesk(t, setD, RESTART_MS));
+    return () => {
+      t.clear();
+      setD(DESK_END);
+    };
   }, [deskSeen, deskVisible, reduced, t]);
 
   return (
@@ -223,16 +229,15 @@ export function AnHero() {
           <h1 id="s1-title" className="an-h s1-h">
             Do you know what your<br className="s1-d" /> business <b>made <span className="s1-cu">last month?</span></b>
           </h1>
-          <p className={`s1-answer an-num${reduced || answered ? " is-on" : ""}`}>
+          {/* Always on: the finished report is the first thing shown, so its answer is too. */}
+          <p className="s1-answer an-num is-on">
             <span className="s1-al">In this example, the answer is</span>
             <span className="s1-net">29,530</span>
             <span className="s1-al">net profit. Do you know yours?</span>
           </p>
         </div>
         <div className="s1-right">
-          <p className="s1-lede">
-            {"Your bank balance won't tell you. Our qualified accountants keep your books, file your VAT and Corporate Tax returns, and send you a one-page report every month."}
-          </p>
+          <p className="s1-lede">{AN_QUALIFIED.hero}</p>
           <div className="s1-ctas">
             <AnCta section={1} className="an-btn1 s1-btn1">
               Get my quote today <span className="s1-arr" aria-hidden="true"><Arrow s={16} /></span>

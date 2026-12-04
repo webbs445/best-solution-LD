@@ -39,3 +39,16 @@ export const AN_SERVICES = [
 ];
 /** The new form's submit button, filed as the lead's button name. */
 export const AN_BUTTON = "Get my quote today";
+
+/**
+ * The three "qualified accountants" lines on the page, kept together so the wording changes in one place. Waiting on
+ * Bibin's confirmation; until then this is the text already on the page.
+ */
+export const AN_QUALIFIED = {
+  /** Hero body (section 1). */
+  hero: "Your bank balance won't tell you. Our qualified accountants keep your books, file your VAT and Corporate Tax returns, and send you a one-page report every month.",
+  /** Section 7 H2: the plain line, then the bold line split at the phone line break. */
+  h2: ["Qualified accountants", "who know", "your numbers."],
+  /** Section 7 "On your account" list, first row: bold part, then the rest. */
+  list: ["Qualified accountants,", " in our Business Bay office."],
+} as const;
