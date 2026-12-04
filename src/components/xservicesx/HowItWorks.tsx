@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { MODE_NOTE, S5_ADVISOR, S5_CHIPS, S5_LABELS as LABELS, S5_LINES as LINES, S5_SUB, S5_TITLE, S5_YOUR_CALL } from "@/content/xservicesx";
 import { setXs, useXs, xsTrack } from "./store";
-import { Icon } from "./ui";
+import { AdvisorFaces, Icon } from "./ui";
 import { XsCta } from "./XsCta";
 
 /*
   Section 5 (navy): three steps on a timeline. The copper line fills to the active step on hover or focus, and as the
   section scrolls into view (one step per third). Step 1 chips set the topic, the step 2 toggle the meeting mode.
-  Phones: each step is its title and one line (no chips, advisor row, toggle or WhatsApp preview: the pop-up asks).
+  Phones: each step is its title and one line, plus the advisors' photos in step 2 (no chips, toggle or WhatsApp preview: the pop-up asks).
 */
 export function HowItWorks() {
   const s = useXs();
@@ -101,10 +101,8 @@ export function HowItWorks() {
               <p>
                 {LINES[1]}
               </p>
-              <div className="xs-step-adv t-up">
-                <span className="xs-adv-dot" aria-hidden="true">
-                  <Icon name="user" size={20} />
-                </span>
+              <div className="xs-step-adv">
+                <AdvisorFaces size={44} />
                 <span>
                   <b>{S5_ADVISOR.name}</b>
                   <small>{S5_ADVISOR.meta}</small>

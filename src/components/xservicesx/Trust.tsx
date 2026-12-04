@@ -1,90 +1,23 @@
-import { CTA_NOTE, OFFICE_LINE, PLAN_CTA, TOPICS } from "@/content/xservicesx";
-import { XS_CONFIG as C, type Review } from "@/content/xservicesx.config";
+import { CTA_NOTE, OFFICE_LINE, PLAN_CTA, WALL_MIN } from "@/content/xservicesx";
+import { GOOGLE_RATING_CHECKED, XS_CONFIG as C } from "@/content/xservicesx.config";
 import { Icon, MapArt, Stars } from "./ui";
 import { XsCta } from "./XsCta";
 import { CallbackButton, WallToggle } from "./TrustParts";
+import { Reviews } from "./Reviews";
 
 /*
-  Trust (design/xservicesx/06-Trust.desktop.html; replaces S7, after S6 when advisors exist): real Google reviews,
-  word for word from XS_CONFIG, the office card and the plan button. Desktop: with 6 or more reviews a two-row wall
-  that drifts (row 1 left, row 2 right; CSS transform only, each row rendered twice for a seamless loop, the copy
-  aria-hidden), paused on hover, on focus and with the button; with fewer, a still row of equal columns showing each
-  review in full. Reduced motion: no movement, the rows scroll by hand. Phones and tablets: a swipe row. The office
-  card is left out when S6 is on the page (it has its own).
+  Trust (design/xservicesx/06-Trust.desktop.html; replaces S7, after S6 when advisors exist): the Google rating (the
+  only place on the page that shows it), real Google reviews word for word from XS_CONFIG (Reviews), the office card
+  and the plan button. The office card is left out when S6 is on the page (it has its own).
 */
-const WALL_MIN = 6;
-/** An upright, rounded opening quote mark for the desktop still cards. */
-const QuoteMark = () => (
-  <svg className="xs-rmark" width="36" height="28" viewBox="0 0 36 28" aria-hidden="true" focusable="false">
-    {[0, 19].map((x) => (
-      <g key={x} transform={`translate(${x} 0)`}>
-        <circle cx="8.5" cy="19.5" r="7.5" />
-        <path d="M2.2 19.5C2.2 10.5 6.5 4.2 14 1.6" fill="none" strokeWidth="4.2" strokeLinecap="round" />
-      </g>
-    ))}
-  </svg>
-);
-
-
-/** A review card. wall: the cream card in the moving wall (3 lines on screen); still: full text, large quote. */
-function Card({ r, kind, copy, featured }: { r: Review; kind: "wall" | "still" | "swipe"; copy?: boolean; featured?: boolean }) {
-  const stars = r.stars === 5 && <Stars label={copy ? undefined : "5 out of 5 stars"} size={kind === "still" ? 16 : 14} />;
-  const tag = r.topic && <span className="xs-rtag">{TOPICS[r.topic].short}</span>;
-  return (
-    <article className={`xs-rcard is-${kind}${featured ? " is-featured" : ""}`} tabIndex={copy ? -1 : 0} aria-label={copy ? undefined : `Google review from ${r.firstNameInitial}`}>
-      {kind === "still" ? (
-        <div className="xs-rcard-top">
-          <QuoteMark />
-          <span className="xs-rcard-tags">
-            {tag}
-            {stars}
-          </span>
-        </div>
-      ) : (
-        <div className="xs-rcard-top">
-          {stars || <span />}
-          {tag}
-        </div>
-      )}
-      {/* The whole review stays in the page; the wall and phone cards only clamp it on screen. */}
-      <p className="xs-rtext" data-review-quote>
-        {kind === "still" ? r.text : <>&ldquo;{r.text}&rdquo;</>}
-      </p>
-      <div className="xs-rby">
-        <span className="xs-rinitial" aria-hidden="true">
-          {r.firstNameInitial.charAt(0)}
-        </span>
-        <b>{r.firstNameInitial}</b>
-        <small>· Google review</small>
-      </div>
-    </article>
-  );
-}
-
-function Row({ list, dir }: { list: Review[]; dir: "left" | "right" }) {
-  return (
-    <div className={`xs-wall-row is-${dir}`}>
-      <div className="xs-wall-track">
-        {list.map((r, i) => (
-          <Card key={`a${i}`} r={r} kind="wall" />
-        ))}
-        <div className="xs-wall-copy" aria-hidden="true">
-          {list.map((r, i) => (
-            <Card key={`b${i}`} r={r} kind="wall" copy />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function Trust({ withOffice }: { withOffice: boolean }) {
-  const reviews = C.reviews;
-  const wall = reviews.length >= WALL_MIN;
+  const wall = C.reviews.length >= WALL_MIN;
   const rating = C.googleRating && C.googleReviewCount ? { score: C.googleRating, count: C.googleReviewCount } : null;
+  const checked = <small className="xs-trust-checked">Checked {GOOGLE_RATING_CHECKED}</small>;
   const readAll = C.googleReviewsUrl && (
     <a className="xs-ulink" href={C.googleReviewsUrl} target="_blank" rel="noopener">
-      Read them all <span aria-hidden="true">→</span>
+      Read them all on Google <span aria-hidden="true">→</span>
     </a>
   );
 
@@ -110,6 +43,7 @@ export function Trust({ withOffice }: { withOffice: boolean }) {
                   <span>from {rating.count} Google reviews</span>
                 </span>
               )}
+              {rating && checked}
               {readAll}
             </span>
             {wall && <WallToggle />}
@@ -123,48 +57,13 @@ export function Trust({ withOffice }: { withOffice: boolean }) {
               <span>from {rating.count} Google reviews</span>
             </span>
           )}
+          {rating && checked}
           {readAll}
           {wall && <WallToggle target="xs-pwall" />}
         </div>
       </div>
 
-      {reviews.length > 0 && (
-        <>
-          {wall ? (
-            <div className="xs-wall d-only" id="xs-wall" role="region" aria-label="Client reviews">
-              <Row list={reviews.filter((_, i) => i % 2 === 0)} dir="left" />
-              <Row list={reviews.filter((_, i) => i % 2 === 1)} dir="right" />
-            </div>
-          ) : (
-            <div className="xs-wrap d-only">
-              <div className={`xs-still${reviews.length === 2 ? " is-two" : ""}`}>
-                {reviews.map((r, i) => (
-                  <Card key={i} r={r} kind="still" featured={i === 0} />
-                ))}
-              </div>
-            </div>
-          )}
-          {/* Phones and tablets: with 6 or more reviews, one row that flows (paused by touch or the button); with reduced
-              motion, or fewer reviews, the swipe row below instead. */}
-          {wall && (
-            <div className="xs-pwall m-only" id="xs-pwall" role="region" aria-label="Client reviews">
-              <Row list={reviews} dir="left" />
-            </div>
-          )}
-          <div className={`xs-wrap m-only${wall ? " xs-swipe-alt" : ""}`}>
-            <div className="xs-swipe">
-              {reviews.map((r, i) => (
-                <Card key={i} r={r} kind="swipe" featured={i === 0} />
-              ))}
-            </div>
-            {reviews.length > 1 && (
-              <p className="xs-swipe-hint">
-                Swipe for more reviews <span aria-hidden="true">→</span>
-              </p>
-            )}
-          </div>
-        </>
-      )}
+      <Reviews />
 
       <div className="xs-wrap">
         {withOffice && (

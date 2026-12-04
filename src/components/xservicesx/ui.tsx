@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import type { IconName } from "@/content/xservicesx";
+import Image from "next/image";
+import { ADVISOR_FACES, type IconName } from "@/content/xservicesx";
 
 /* Line icons in the lucide style (24 grid, stroke 2), drawn inline so the page loads no icon library. */
 const PATHS: Record<IconName, ReactNode> = {
@@ -63,6 +64,17 @@ export function Stars({ label, size = 16 }: { label?: string; size?: number }) {
     <span className="xs-stars" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       {Array.from({ length: 5 }, (_, i) => (
         <Icon key={i} name="star" size={size} />
+      ))}
+    </span>
+  );
+}
+
+/** The three advisors' photos, overlapping in white rings. size: the icon circle they replace (CSS sets it per place). */
+export function AdvisorFaces({ size }: { size: number }) {
+  return (
+    <span className="xs-faces">
+      {ADVISOR_FACES.map((f) => (
+        <Image key={f.src} src={f.src} alt={f.alt} width={size} height={size} />
       ))}
     </span>
   );

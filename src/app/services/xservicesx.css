@@ -96,7 +96,10 @@
 .xs .xs-worry[aria-pressed="true"] .xs-box {background:var(--copper);border-color:var(--copper)}
 .xs .xs-answer {background:var(--navy);color:#fff;border-radius:22px;padding:24px 20px;display:flex;flex-direction:column;gap:12px;min-height:300px}
 .xs .xs-answer-by {display:flex;align-items:center;gap:10px;font-size:13px;color:var(--on-navy)}
-.xs .xs-answer-av {flex:none;width:36px;height:36px;border-radius:50%;background:var(--navy-2);border:2px solid var(--copper-l);display:inline-flex;align-items:center;justify-content:center;color:var(--copper-l)}
+/* The advisors' photos (AdvisorFaces), overlapping, each in a white 2px ring, as tall as the icon circle they replaced. */
+.xs .xs-faces {flex:none;display:inline-flex}
+.xs .xs-faces img {width:36px;height:36px;border-radius:50%;border:2px solid #fff;object-fit:cover;background:var(--navy-2)}
+.xs .xs-faces img + img {margin-left:-10px}
 .xs .xs-answer h3 {font-size:22px;line-height:1.2}
 .xs .xs-answer ul {display:flex;flex-direction:column;gap:4px}
 .xs .xs-answer li {display:flex;gap:10px;align-items:flex-start;padding:6px 8px;margin:0 -8px;border-radius:10px;font-size:15px;line-height:1.45;color:#E6EAF1}
@@ -205,7 +208,7 @@
 .xs .xs-step-adv > span:last-child {display:flex;flex-direction:column}
 .xs .xs-step-adv b {font-size:14px}
 .xs .xs-step-adv small {font-size:12px;color:var(--on-navy)}
-.xs .xs-adv-dot {flex:none;width:38px;height:38px;border-radius:50%;background:var(--navy-2);border:2px solid var(--copper-l);display:inline-flex;align-items:center;justify-content:center;color:var(--copper-l)}
+.xs .xs-step-adv .xs-faces img {width:38px;height:38px}
 .xs .xs-seg {display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.06)}
 .xs .xs-seg button {flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--on-navy);font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
 .xs .xs-seg button[aria-pressed="true"] {background:var(--tint);color:var(--navy)}
@@ -511,7 +514,7 @@
   .xs .xs-box {width:24px;height:24px;border-radius:7px}
   .xs .xs-answer {border-radius:28px;padding:40px 44px;gap:18px;min-height:360px}
   .xs .xs-answer-by {font-size:14px}
-  .xs .xs-answer-av {width:44px;height:44px}
+  .xs .xs-faces img {width:44px;height:44px}
   .xs .xs-answer h3 {font-size:30px;line-height:1.15;margin-bottom:4px}
   .xs .xs-answer li {gap:14px;padding:8px 10px;margin:0 -10px;border-radius:12px;font-size:17px;line-height:1.5}
   .xs .xs-tick {width:28px;height:28px}
@@ -590,7 +593,7 @@
   .xs .xs-tchip {font-size:14px;padding:0 14px}
   .xs .xs-step-adv b {font-size:15px}
   .xs .xs-step-adv small {font-size:13px}
-  .xs .xs-adv-dot {width:44px;height:44px}
+  .xs .xs-step-adv .xs-faces img {width:44px;height:44px}
   .xs .xs-seg button {font-size:14px}
   .xs .xs-mode-note {font-size:13px}
   .xs .xs-msg {padding:12px;gap:10px;font-size:14px;border-radius:16px 16px 16px 4px}
@@ -767,22 +770,6 @@
 .xs .xs-trust-g {display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .xs .xs-trust-g svg {color:var(--copper)}
 
-/* S3 "What's the difference?": inside the card from 768 px (the card grows), a full grid row on phones. */
-.xs .xs-explain-btn {position:relative;z-index:1;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:600 13px var(--font-inter),sans-serif;color:var(--copper-ink);text-decoration:underline;text-underline-offset:3px;text-align:left;cursor:pointer}
-.xs .xs-explain-panel {display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:var(--tint-2);border:1.5px solid var(--dash);border-radius:14px;font-size:14px;line-height:1.5;color:var(--ink)}
-.xs .xs-explain-panel b {color:var(--navy)}
-.xs .xs-explain-panel.is-row {grid-column:1/-1}
-.xs .xs-explain-panel.is-card {display:none}
-.xs .xs-explain-close {align-self:flex-start;min-height:44px;padding:0;border:0;background:none;font:600 13px var(--font-inter),sans-serif;color:var(--copper-ink);text-decoration:underline;cursor:pointer}
-@media (min-width:768px) {
-  .xs .xs-explain-panel.is-row {display:none}
-  .xs .xs-explain-panel.is-card {display:flex}
-}
-@media (min-width:1024px) {
-  .xs .xs-explain-btn {font-size:14px}
-  .xs .xs-explain-panel.is-card {padding:16px 18px;font-size:14.5px}
-}
-
 /* S3 big card (1024 px and up): a small written-plan preview in the spare height above the buttons. It sits in a size
    container: when the space is short it scales down, and when it is very short it is hidden rather than squeezed. */
 .xs .xs-big-preview {display:none}
@@ -843,7 +830,7 @@
 .xs .xs-dlg-head {display:flex;align-items:flex-start;gap:12px}
 .xs .xs-dlg-mark {flex:none;width:44px;height:44px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center}
 .xs .xs-dlg-titles {flex:1;display:flex;flex-direction:column;gap:4px}
-.xs .xs-dlg-titles h2 {font-size:24px;line-height:1.15}
+.xs .xs-dlg-titles .xs-dlg-h {font:800 24px/1.15 var(--head);letter-spacing:-0.02em;text-wrap:balance}
 .xs .xs-dlg-close {flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .xs .xs-dlg-close svg {transform:rotate(45deg)}
 .xs .xs-dlg-close:hover {background:rgba(255,255,255,.14)}
@@ -857,7 +844,7 @@
   @keyframes xsPop {from{transform:translateY(12px) scale(.98);opacity:0}to{transform:none;opacity:1}}
   .xs .xs-dlg-in {padding:26px 30px 24px}
   .xs .xs-dlg-in::before {display:none}
-  .xs .xs-dlg-titles h2 {font-size:28px}
+  .xs .xs-dlg-titles .xs-dlg-h {font-size:28px}
 }
 
 /* ─── Lead form polish (S9 and the pop-up share it) ─── */
@@ -892,7 +879,7 @@
 .xs .xs-dialog .xs-dlg-head {align-items:center}
 .xs .xs-dialog .xs-dlg-mark {width:40px;height:40px}
 .xs .xs-dialog .xs-dlg-titles {gap:2px}
-.xs .xs-dialog .xs-dlg-titles h2 {font-size:22px}
+.xs .xs-dialog .xs-dlg-titles .xs-dlg-h {font-size:22px}
 .xs .xs-dlg-picks {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;padding:10px 12px}
 .xs .xs-dlg-sel {position:relative;display:block;min-width:0}
 .xs .xs-dlg-sel::after {content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border:solid var(--copper-l);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
@@ -907,7 +894,7 @@
 @media (min-width:768px) {
   .xs .xs-dialog {width:min(600px,calc(100vw - 48px))}
   .xs .xs-dialog .xs-dlg-in {gap:16px;padding:24px 28px 20px}
-  .xs .xs-dialog .xs-dlg-titles h2 {font-size:26px}
+  .xs .xs-dialog .xs-dlg-titles .xs-dlg-h {font-size:26px}
 }
 /* Short phones (e.g. 375×667): drop the extras so the form still fits. */
 @media (max-height:720px) and (max-width:767px) {
@@ -1075,7 +1062,9 @@
   .xs .xs-hero-copy .xs-trust {flex-direction:row;flex-wrap:wrap;gap:4px 16px}
 }
 @media (max-width:767px) {
-  .xs .xs-answer-by {display:none}
+  /* Phones: the advisors' photos at 32 px, the line beside them wrapping next to them (S2 card and step 2). */
+  .xs .xs-faces img,.xs .xs-step-adv .xs-faces img {width:32px;height:32px}
+  .xs .xs-answer-by > span:last-child,.xs .xs-step-adv > span:last-child {flex:1 1 0;min-width:0}
 }
 @media (max-width:767px) {
   .xs .xs-answer {min-height:0}
@@ -1284,7 +1273,6 @@
   .xs .xs-small > .xs-small-top {grid-column:1;grid-row:1 / span 2;align-self:start}
   .xs .xs-small > h3 {grid-column:2;grid-row:1;font-size:16px}
   .xs .xs-small > .xs-small-what {grid-column:2;grid-row:2}
-  .xs .xs-small > .xs-explain-btn {grid-column:2;grid-row:3;justify-self:start;position:relative;z-index:1}
   .xs .xs-small > .xs-small-foot {grid-column:3;grid-row:1 / span 2;margin:0;padding:0;border:0}
   .xs .xs-small .xs-tile-act {width:auto}
   .xs .xs-tile-txt {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1326,49 +1314,20 @@
   .xs .xs-step:not(:last-child)::after {content:"";position:absolute;left:17px;top:36px;bottom:-18px;border-left:2px dashed rgba(227,164,126,.45)}
 }
 
-/* ─── Hero trust row: the Google rating as a plain line (copper stars, bold score, muted count), then the two checks.
-   Phones: two lines, the checks side by side (wrapping only under 360 px). Desktop: one row, a thin divider between. ─── */
+/* ─── Hero trust row: three checks under a thin line. One row from 1280 px; narrower, they wrap a whole item at a time. ─── */
 .xs .xs-nowrap {white-space:nowrap}
-.xs .xs-proof {display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid #EADFD4}
-.xs .xs-proof-line {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;font-size:14px;color:#5B6375}
-.xs .xs-proof-line .xs-stars {color:#B9714B;vertical-align:0}
-.xs .xs-proof-line b {color:var(--navy);font-weight:800}
-.xs .xs-hero-copy .xs-proof .xs-trust {display:flex;flex-direction:row;flex-wrap:nowrap;gap:16px;padding:0;border:0;font-size:13px;color:#5B6375}
+.xs .xs-proof {padding-top:16px;border-top:1px solid #EADFD4}
+.xs .xs-hero-copy .xs-proof .xs-trust {display:flex;flex-direction:row;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;border:0;font-size:13px;color:#5B6375}
 .xs .xs-hero-copy .xs-proof .xs-trust li {gap:6px;white-space:nowrap}
 .xs .xs-hero-copy .xs-proof .xs-trust svg {color:var(--copper)}
-@media (max-width:359px) {
-  .xs .xs-hero-copy .xs-proof .xs-trust {flex-wrap:wrap;gap:4px 14px}
-}
 @media (min-width:1024px) {
-  .xs .xs-proof {flex-direction:row;align-items:center;gap:20px;padding-top:22px}
-  .xs .xs-proof-line {font-size:15px}
-  .xs .xs-hero-copy .xs-proof .xs-trust {gap:20px;font-size:14px}
-  .xs .xs-proof-line + .xs-trust {padding-left:20px;border-left:1px solid #EADFD4}
+  .xs .xs-proof {padding-top:22px}
+  .xs .xs-hero-copy .xs-proof .xs-trust {gap:6px 18px;font-size:13.5px}
 }
-@media (max-width:389px) {
-  /* Narrow phones (360 to 389 px): the two checks still fit on one line. */
-  .xs .xs-hero-copy .xs-proof .xs-trust {gap:12px;font-size:12px}
-  .xs .xs-hero-copy .xs-proof .xs-trust li {gap:5px}
-  .xs .xs-hero-copy .xs-proof .xs-trust svg {width:14px;height:14px}
+@media (min-width:1280px) {
+  /* One line from 1280 px; the hero text column below that is too narrow for all three. */
+  .xs .xs-hero-copy .xs-proof .xs-trust {flex-wrap:nowrap}
 }
-@media (min-width:1024px) {
-  /* The rating stays on one line; a thin divider before the checks. */
-  .xs .xs-proof-line {flex:none;flex-wrap:nowrap;white-space:nowrap}
-  .xs .xs-hero-copy .xs-proof .xs-proof-line + .xs-trust {padding-left:20px;border-left:1px solid #EADFD4}
-}
-@media (min-width:1024px) {
-  /* The row fits the hero text column. */
-  .xs .xs-proof {gap:14px}
-  .xs .xs-proof-line {gap:5px}
-  .xs .xs-hero-copy .xs-proof .xs-trust {gap:14px;font-size:13.5px}
-  .xs .xs-hero-copy .xs-proof .xs-proof-line + .xs-trust {padding-left:14px}
-}
-@media (min-width:1024px) and (max-width:1279px) {
-  /* Small laptops: the text column is too narrow for one row, so the checks go under the rating (no divider). */
-  .xs .xs-proof {flex-direction:column;align-items:flex-start;gap:8px}
-  .xs .xs-hero-copy .xs-proof .xs-proof-line + .xs-trust {padding-left:0;border-left:0}
-}
-.xs .xs-hero-copy .xs-proof .xs-trust {margin:0}
 
 /* ─── Hero plan builder (components/xservicesx/HeroPlanCard): header with the live title, progress and answer tags;
    one question per step as option buttons; then the contact step (light-background fields) and the done screen.
@@ -1389,8 +1348,8 @@
 .xs .xs-pb-body {display:flex;flex-direction:column;gap:12px;animation:xsPbIn .28s ease}
 @keyframes xsPbIn {from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 .xs .xs-pb-step {display:flex;flex-direction:column;gap:6px}
-.xs .xs-pb-step h3 {font:800 24px/1.15 var(--head);color:var(--navy);letter-spacing:-.015em;outline:none;border-radius:6px}
-.xs .xs-pb-step h3:focus-visible {outline:2px solid var(--copper);outline-offset:3px}
+.xs .xs-pb-step .xs-pb-q {font:800 24px/1.15 var(--head);color:var(--navy);letter-spacing:-.015em;outline:none;border-radius:6px}
+.xs .xs-pb-step .xs-pb-q:focus-visible {outline:2px solid var(--copper);outline-offset:3px}
 .xs .xs-pb-help {font-size:14px;line-height:1.45;color:#5B6375}
 .xs .xs-pb-opts {display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .xs .xs-pb-opt {display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:14px 16px;border-radius:14px;border:1.5px solid #E7DCD2;background:#fff;color:var(--navy);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent}
@@ -1437,7 +1396,7 @@
 .xs .xs-pb-tick {width:48px;height:48px;border-radius:50%;background:var(--ok);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px}
 @media (min-width:1024px) {
   .xs .xs-pb-title {font-size:22px}
-  .xs .xs-pb-step h3 {font-size:27px}
+  .xs .xs-pb-step .xs-pb-q {font-size:27px}
 }
 /* Phones: a smaller tile and title so each option title fits on one line. */
 @media (max-width:639px) {
@@ -1449,4 +1408,15 @@
 @media (prefers-reduced-motion:reduce) {
   .xs .xs-pb-body {animation:none}
   .xs .xs-pb-bar i,.xs .xs-pb-opt,.xs .xs-pb-ico,.xs .xs-pb-mark,.xs .xs-pb-arr {transition:none}
+}
+
+/* ─── Trust: when the rating was checked (one muted line under it); moving rows hold still until the browser has added
+   the copy that makes them loop (components/xservicesx/Reviews). ─── */
+.xs .xs-trust-checked {font-size:12px;color:var(--muted)}
+.xs .xs-trust-pill .xs-trust-checked {flex-basis:100%;margin-top:-2px}
+.xs .xs-wall-row .xs-wall-track:not(.is-loop) {animation-play-state:paused}
+/* S3 (1024 px and up): the big card keeps its height now the small cards are shorter (one pill each), so its plan
+   preview keeps its room; the small cards stretch, pill at the bottom. */
+@media (min-width:1024px) {
+  .xs .xs-big {min-height:740px}
 }

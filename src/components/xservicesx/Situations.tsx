@@ -2,11 +2,10 @@ import { S3_BIG, S3_CARDS } from "@/content/xservicesx";
 import { XS_CONFIG as C } from "@/content/xservicesx.config";
 import { Icon } from "./ui";
 import { XsCta } from "./XsCta";
-import { FzExplainButton, FzExplainInCard, FzExplainRow } from "./FzExplainer";
 
 /*
-  Section 3: the "planning a new company" card, four smaller situations (link to the service page, chip action that
-  sets the topic) and the "Not sure" bar. Server rendered; lift and icon fill on hover or focus are CSS only.
+  Section 3: the "planning a new company" card, four smaller situations (one pill each, to the service page) and the
+  "Not sure" bar. Server rendered; lift and icon fill on hover or focus are CSS only.
 */
 export function Situations() {
   return (
@@ -78,7 +77,7 @@ export function Situations() {
               </a>
             </div>
           </article>
-          {S3_CARDS.map((c, i) => [
+          {S3_CARDS.map((c, i) => (
             <article key={c.topic} className="xs-card xs-small">
               <div className="xs-small-top">
                 <span className="xs-ico">
@@ -92,14 +91,10 @@ export function Situations() {
                 <span className="d-only">{c.title}</span>
                 <span className="m-only">{c.titleShort}</span>
               </h3>
-              {c.topic === "fz_or_mainland" && <FzExplainButton />}
-              {c.topic === "fz_or_mainland" ? <FzExplainInCard what={c.what} /> : <p className="d-only">{c.what}</p>}
+              <p className="d-only">{c.what}</p>
               <p className="m-only xs-small-what">{c.whatShort}</p>
-              {/* The card's buttons go to its service page (links, not the plan pop-up); consultation_cta_click keeps the id. */}
+              {/* One pill per card, to its service page (a link, not the plan pop-up); consultation_cta_click keeps the id. */}
               <div className="xs-small-foot">
-                <a className="xs-link d-only" href={C.servicePages[c.topic as keyof typeof C.servicePages]}>
-                  {c.page} <span aria-hidden="true">→</span>
-                </a>
                 <a className="xs-btn xs-chip d-only" href={C.servicePages[c.topic as keyof typeof C.servicePages]} data-cta-location={c.ctaId}>
                   {c.cta}
                 </a>
@@ -107,9 +102,8 @@ export function Situations() {
                   <span className="xs-tile-txt">{c.ctaShort}</span> <span aria-hidden="true">→</span>
                 </a>
               </div>
-            </article>,
-            c.topic === "holding" && <FzExplainRow key="explain-row" />,
-          ])}
+            </article>
+          ))}
         </div>
         <div className="xs-notsure">
           <span className="xs-ico" aria-hidden="true">
