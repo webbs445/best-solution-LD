@@ -105,7 +105,7 @@ export function AnHeader() {
               {SITE.phone.display}
             </a>
             <AnCta section="header" className={quote ? "an-hd-cta off" : "an-hd-cta"}>
-              Get my quote<span className="an-hd-today"> today</span>
+              Get my quote<span className="an-hd-today">{" "}today</span>
             </AnCta>
             <div className="an-hd-icons">
               <a className="an-hd-ic" href={SITE.phone.href} aria-label={`Call ${SITE.phone.display}`}>
