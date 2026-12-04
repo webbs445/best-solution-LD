@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { S2_ADVISOR_LINE, WORRIES } from "@/content/xservicesx";
 import { getXs, setXs, useXs, xsTrack } from "./store";
-import { Icon } from "./ui";
+import { AdvisorFaces, Icon } from "./ui";
 import { XsCta } from "./XsCta";
 
 /*
@@ -48,9 +48,7 @@ export function Worries() {
         </div>
         <div className="xs-answer">
           <div className="xs-answer-by">
-            <span className="xs-answer-av" aria-hidden="true">
-              <Icon name="user" size={18} />
-            </span>
+            <AdvisorFaces size={44} />
             <span>{S2_ADVISOR_LINE}</span>
           </div>
           <h3>

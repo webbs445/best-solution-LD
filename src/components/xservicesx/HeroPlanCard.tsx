@@ -51,7 +51,7 @@ export function HeroPlanCard() {
   const [stepped, setStepped] = useState(false);
   const locked = useRef(false);
   const root = useRef<HTMLDivElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useRef<HTMLParagraphElement>(null);
   const honeypot = useRef<HTMLInputElement>(null);
 
   // After a step change (not on first paint): focus the new heading; on phones bring the card back into view.
@@ -182,9 +182,9 @@ export function HeroPlanCard() {
           <div className="xs-pb-body" key={screen}>
             {q && (
               <div role="group" aria-labelledby="pb-heading" className="xs-pb-step">
-                <h3 id="pb-heading" ref={heading} tabIndex={-1}>
+                <p id="pb-heading" className="xs-pb-q" ref={heading} tabIndex={-1}>
                   {q.title}
-                </h3>
+                </p>
                 <p className="xs-pb-help">{q.help}</p>
                 <div className="xs-pb-opts">
                   {q.options.map((o) => {
@@ -212,9 +212,9 @@ export function HeroPlanCard() {
 
             {screen === "contact" && (
               <div role="group" aria-labelledby="pb-heading" className="xs-pb-step">
-                <h3 id="pb-heading" ref={heading} tabIndex={-1}>
+                <p id="pb-heading" className="xs-pb-q" ref={heading} tabIndex={-1}>
                   Your plan is ready to write. Where should we send it?
-                </h3>
+                </p>
                 <Cover title="YOUR PLAN WILL COVER" lines={cover} />
                 <div className="xs-pb-fields">
                   <div className="xs-field">
@@ -279,9 +279,9 @@ export function HeroPlanCard() {
                 <span className="xs-pb-tick" aria-hidden="true">
                   <Icon name="check" size={24} strokeWidth={2.6} />
                 </span>
-                <h3 id="pb-heading" ref={heading} tabIndex={-1}>
+                <p id="pb-heading" className="xs-pb-q" ref={heading} tabIndex={-1}>
                   {firstName ? `Thanks, ${firstName}. Your request is in.` : "Thanks. Your request is in."}
-                </h3>
+                </p>
                 <p className="xs-pb-help">An advisor calls you on WhatsApp the same day, Monday to Friday, 9am to 6pm. Your written plan follows after the call.</p>
                 <Cover title="WHAT YOUR ADVISOR WILL COVER" lines={cover} />
               </div>

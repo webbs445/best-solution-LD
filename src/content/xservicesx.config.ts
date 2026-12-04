@@ -35,6 +35,9 @@ export interface Review {
   advisorId?: string;
 }
 
+/** When the Google rating and review count were last checked on the listing (shown under the rating in Trust). */
+export const GOOGLE_RATING_CHECKED = "December 2026";
+
 export const XS_CONFIG: {
   replyTime: string | null;
   consultLength: string | null;
@@ -78,7 +81,7 @@ export const XS_CONFIG: {
   googleRating: 4.8,
   googleReviewCount: 225,
   googleReviewsUrl: MAPS_URL,
-  // Google reviews, word for word (Bibin's list of 13, in his order). Copy scans exempt only "stress-free" and the brand
+  // Google reviews, word for word (Bibin's list, in his order; 11 since December 2026). Copy scans exempt only "stress-free" and the brand
   // name "best solution" (any case). No review may name Yasmin / Yasmine / Jasmine (servicesPlan.test.ts checks it).
   reviews: [
     { topic: null, firstNameInitial: "Michael D.", stars: 5, text: "25+ years in banking and corporate services, and Best Solution truly stands apart. From day one, I knew I was in safe hands." },
@@ -91,9 +94,7 @@ export const XS_CONFIG: {
     { topic: null, firstNameInitial: "D. K.", stars: 5, text: "Customer service is responsive and highly recommended.." },
     { topic: null, firstNameInitial: "Erguvan", stars: 5, text: "Best Solution Business Consultancy is the right partner. We are happy with their follow-ups and escalations. Having a dedicated person assigned to us makes everything better." },
     { topic: null, firstNameInitial: "Tenco Homes", stars: 5, text: "Absolutely brilliant service, the team are very well knowledgeable and live up to the name it is most definitely the \"best solution\" I thank the team and look forward to using you again in the future! Amazing service and solutions Mr Ahmed is a diamond" },
-    { topic: null, firstNameInitial: "Nurul A.", stars: 5, text: "Thank you very much for your success and we are very pleased to have completed everything in the shortest possible time. Your service is top notch." },
     { topic: null, firstNameInitial: "Ismael M.", stars: 5, text: "A very respectable company in its dealings, especially with Mr. Samir, who is very elegant in his treatment of customers and keen on satisfying the client as much as possible." },
-    { topic: null, firstNameInitial: "Mourad H.", stars: 5, text: "we had a great experience! professionalism at the top speed excellent service we highly recommend" },
   ],
   clientStory: null,
   servicePages: {

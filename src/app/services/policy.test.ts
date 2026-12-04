@@ -78,12 +78,24 @@ describe("/xservicesx with the live config", () => {
   it("shows Trust with its office card and leaves S6 out while no advisors are set; QA fixtures are off", async () => {
     const { XS_CONFIG } = await import("@/content/xservicesx.config");
     expect(process.env.NEXT_PUBLIC_XS_FIXTURE).toBeUndefined();
-    expect(XS_CONFIG.reviews).toHaveLength(13);
+    expect(XS_CONFIG.reviews).toHaveLength(11);
     expect(XS_CONFIG.reviews[0].firstNameInitial).toBe("Michael D.");
     const html = renderToStaticMarkup(createElement(Page));
     expect(html).toContain('id="reviews"');
     expect(html).toContain("Request a call back");
     expect(html).not.toContain("Real people. Not a call centre.");
-    expect(html).toContain('id="xs-wall"'); // 13 reviews: the moving wall, 7 and 6
+    expect(html).toContain('id="xs-wall"'); // 11 reviews: the moving wall, 6 and 5
+    // Each review once in the server HTML (loop copies and phone rows come in the browser); the removed two not at all.
+    const text = html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+    for (const r of XS_CONFIG.reviews) expect(text.split(r.text.slice(0, 40)).length - 1, r.firstNameInitial).toBe(1);
+    expect(html.split("data-review-quote").length - 1).toBe(11);
+    expect(html).not.toContain("shortest possible time");
+    expect(html).not.toContain("top speed");
+    // The rating only in the reviews section: nothing before it (the hero has none).
+    const beforeReviews = html.slice(0, html.indexOf('id="reviews"')).replace(/<[^>]*>/g, " "); // text only, not SVG paths
+    expect(beforeReviews).not.toContain("Google reviews");
+    expect(beforeReviews).not.toMatch(/\b4\.8\b/);
+    expect(html).toContain("Checked December 2026");
+    expect(html).toContain("Read them all on Google");
   });
 });
