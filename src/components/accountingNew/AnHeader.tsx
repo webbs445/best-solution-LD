@@ -12,9 +12,10 @@ import "./an-s1.css";
 /*
   The page header, in the style of the other landing pages (/services XsHeader): the logo, this page's section links,
   the phone number and a copper quote button. Sticky: at the top it sits on the hero; once the page scrolls it becomes
-  a floating rounded bar. The quote button hides while the quote section is on screen. Phones: logo, call, WhatsApp and
-  the section menu; under 900px a bottom bar (quote and WhatsApp) shows once the hero is gone, and hides over the quote
-  section, while the cookie banner shows and while a form field has focus.
+  a floating rounded bar. The quote button hides while the quote section is on screen. Under 480px: logo and "Get my
+  quote" only; 480 to 899px: logo, call, WhatsApp and the section menu. Under 900px a bottom bar (quote, call and
+  WhatsApp) shows once the hero is gone, and hides over the quote section, while the cookie banner shows and while a
+  form field has focus.
 */
 
 const LOGO = (w: number) => `/_next/image?url=${encodeURIComponent(SITE.logo)}&w=${w}&q=75`;
@@ -104,7 +105,7 @@ export function AnHeader() {
               {SITE.phone.display}
             </a>
             <AnCta section="header" className={quote ? "an-hd-cta off" : "an-hd-cta"}>
-              Get my quote today
+              Get my quote<span className="an-hd-today"> today</span>
             </AnCta>
             <div className="an-hd-icons">
               <a className="an-hd-ic" href={SITE.phone.href} aria-label={`Call ${SITE.phone.display}`}>
@@ -135,6 +136,9 @@ export function AnHeader() {
         <AnCta section="sticky_quote" className="an-btn1 an-bar-q">
           Get my quote
         </AnCta>
+        <a className="an-btn2 an-bar-c" href={SITE.phone.href} aria-label={`Call ${SITE.phone.display}`}>
+          <PhoneIcon />
+        </a>
         <a className="an-btn2 an-bar-w" href={AC_WHATSAPP.question} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" onClick={() => accTrack("acc_cta_click", { section: "sticky_whatsapp" })}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F8F4E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.6L3 21z" />

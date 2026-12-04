@@ -797,8 +797,7 @@
   height: 38px;
 }
 .an .an-hd-nav,
-.an .an-hd-phone,
-.an .an-hd-cta {
+.an .an-hd-phone {
   display: none;
 }
 .an .an-hd-act {
@@ -875,6 +874,7 @@
   all: unset;
   box-sizing: border-box;
   cursor: pointer;
+  display: inline-flex;
   align-items: center;
   min-height: 46px;
   padding: 0 22px;
@@ -900,10 +900,18 @@
   scroll-margin-top: 84px;
 }
 
-/* 900px and up: the quote button sits in the header (phones have the bottom bar instead). */
-@media (min-width: 900px) {
+/* Under 480px the header is the logo and "Get my quote" only (call and WhatsApp are in the bottom bar); 480 to 899px
+   it is the logo, call, WhatsApp and the menu; 900px and up the quote button is back, as "Get my quote today". */
+@media (max-width: 479.98px) {
+  .an .an-hd-icons,
+  .an .an-hd-menu,
+  .an .an-hd-today {
+    display: none;
+  }
+}
+@media (min-width: 480px) and (max-width: 899.98px) {
   .an .an-hd-cta {
-    display: inline-flex;
+    display: none;
   }
 }
 @media (min-width: 1024px) {
@@ -980,6 +988,7 @@
   min-height: 52px;
   font-size: 16px;
 }
+.an .an-bar > .an-bar-c,
 .an .an-bar > .an-bar-w {
   flex: none;
   width: 52px;
