@@ -147,6 +147,15 @@ for (const w of [320, 375, 390]) {
   await close(p);
 }
 
+// 1b'. From 900px the header button reads "Get my quote today", with the space (the button is a flex box).
+{
+  const p = await open(1440);
+  // innerText breaks the line between the flex items; a missing space still fails ("quotetoday").
+  const t = await p.$eval(".an-hd-cta", (e) => e.innerText.replace(/\s+/g, " ").trim());
+  check(`1440: header button reads "Get my quote today"`, t === "Get my quote today", t);
+  await close(p);
+}
+
 // 1c. Hero: the finished one-page report (net profit 29,530) is what shows 1 s after load; with reduced motion it
 // stays there.
 const heroReport = (p, w) =>
@@ -602,9 +611,9 @@ for (const w of [360, 390, 1024, 1440, 1920]) {
     const parts = await p.evaluate(() => {
       const q = document.querySelector(".an-bar-q"), c = document.querySelector(".an-bar-c"), wa = document.querySelector(".an-bar-w");
       const r = wa.getBoundingClientRect(), rc = c.getBoundingClientRect(), sq = (x) => [Math.round(x.width), Math.round(x.height)].join("x");
-      return { qHref: q.getAttribute("href"), qText: q.textContent.trim(), wa: sq(r), call: sq(rc), label: wa.getAttribute("aria-label"), waHref: wa.getAttribute("href"), callHref: c.getAttribute("href"), order: q.getBoundingClientRect().right <= rc.left && rc.right <= r.left, right: r.right <= innerWidth };
+      return { qHref: q.getAttribute("href"), qText: q.textContent.trim(), wa: sq(r), call: sq(rc), label: wa.getAttribute("aria-label"), waHref: wa.getAttribute("href"), callHref: c.getAttribute("href"), icon: sq(c.querySelector("svg").getBoundingClientRect()), order: q.getBoundingClientRect().right <= rc.left && rc.right <= r.left, right: r.right <= innerWidth };
     });
-    check(`${w}: bar = "Get my quote", then 52px call and WhatsApp squares, all inside the screen`, parts.qHref === "#quote" && parts.qText === "Get my quote" && parts.wa === "52x52" && parts.call === "52x52" && parts.label === "WhatsApp" && /^https:\/\/wa\.me\//.test(parts.waHref) && /^tel:/.test(parts.callHref) && parts.order && parts.right, JSON.stringify({ ...parts, waHref: parts.waHref?.slice(0, 16) }));
+    check(`${w}: bar = "Get my quote", then 52px call and WhatsApp squares, all inside the screen`, parts.qHref === "#quote" && parts.qText === "Get my quote" && parts.wa === "52x52" && parts.call === "52x52" && parts.icon === "22x22" && parts.label === "WhatsApp" && /^https:\/\/wa\.me\//.test(parts.waHref) && /^tel:/.test(parts.callHref) && parts.order && parts.right, JSON.stringify({ ...parts, waHref: parts.waHref?.slice(0, 16) }));
     const foot = await p.$eval(".an-foot", (e) => parseFloat(getComputedStyle(e).paddingBottom));
     check(`${w}: footer bottom padding clears the bar`, foot >= 32 + 72, `${foot}px`);
   }
@@ -924,6 +933,31 @@ for (const w of [390, 1440]) {
   check(`${w}: the question reaches the lead request`, p.leads.length === 1 && p.leads[0].question === QUESTION, String(p.leads[0]?.question));
   check(`${w}: the question is in no dataLayer event`, !dl.includes("question about VAT") && !dl.includes("TEST AUDIT question"));
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/pop-question-${w}.png` });
+  await close(p);
+}
+
+// 4f'. At the end of the page the collapsed "Cookie settings" pill sits below the footer text, not over it (desktop;
+// phones have the bottom bar's padding). UAE visitor, no choice yet, so the pill shows.
+for (const w of [1024, 1280, 1440, 1920]) {
+  const p = await open(w, { consent: false, geo: { eu: false, country: "AE" } });
+  await p.evaluate(async () => {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { window.scrollTo({ top: y, behavior: "instant" }); await sleep(40); }
+    for (let i = 0; i < 4; i++) { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); await sleep(300); }
+  });
+  await wait(800);
+  const r = await p.evaluate(() => {
+    const pill = document.querySelector("[role=region][aria-labelledby='consent-title']");
+    if (!pill || pill.querySelector("p")) return { pill: false };
+    const a = pill.getBoundingClientRect();
+    const hit = [...document.querySelectorAll(".an-foot .an-wrap > *")].filter((e) => {
+      const b = e.getBoundingClientRect();
+      return b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top;
+    });
+    return { pill: true, hit: hit.map((e) => e.textContent.trim().slice(0, 30)) };
+  });
+  check(`${w}: end of page, the Cookie settings pill covers no footer text`, r.pill && r.hit.length === 0, JSON.stringify(r));
+  if (SHOTS && (w === 1280 || w === 1440)) await p.screenshot({ path: `${SHOTS}/footer-pill-${w}.png`, clip: { x: 0, y: (await p.evaluate(() => scrollY)) + 900 - 260, width: w, height: 260 } });
   await close(p);
 }
 
