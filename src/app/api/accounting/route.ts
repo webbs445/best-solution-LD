@@ -3,7 +3,11 @@ import { emailIsReal } from "@/lib/emailCheck";
 import { withLeadLog } from "@/lib/leadLog";
 import { bodyPhone } from "@/lib/phoneServer";
 import { createErpLead, leadReply } from "@/lib/erp";
-import { BOOK_STATES, SERVICE_NAMES, SOFTWARE, VOLUMES, type ServiceKey } from "@/content/accounting";
+import { clientIp, rateLimit } from "@/lib/rateLimit";
+
+const HOUR = 60 * 60 * 1000;
+import { SERVICE_NAMES, VOLUMES, type ServiceKey } from "@/content/accounting";
+import { AN_BOOK_STATES, AN_BUTTON, AN_NEED_SERVICE, AN_NEEDS, AN_SERVICES, AN_SOFTWARE } from "@/content/accountingNew";
 
 /*
   Receives the /accounting page's quote request and creates a Lead in the ERP.
@@ -38,18 +42,34 @@ export const POST = withLeadLog("accounting", async (request, log) => {
   ];
   if (invalid.length) return Response.json({ error: "invalid_fields", fields: invalid }, { status: 422 });
 
-  const service = (str(body.service, 20) in SERVICE_NAMES ? str(body.service, 20) : "not_sure") as ServiceKey;
+  // Same limit as /api/services-plan: five leads per IP per hour.
+  if (!rateLimit(`accounting:${clientIp(request)}`, 5, HOUR)) return Response.json({ error: "rate_limited" }, { status: 429 });
+
+  // /accounting-new sends "need" (its step 1). It is filed as the old form's service (AN_NEED_SERVICE), so leads sort
+  // the same way, and on its own "Need" line.
+  const need = oneOf(body.need, [...AN_NEEDS]) as (typeof AN_NEEDS)[number] | "";
+  const service = need
+    ? AN_NEED_SERVICE[need]
+    : ((str(body.service, 20) in SERVICE_NAMES ? str(body.service, 20) : "not_sure") as ServiceKey);
   const volume = oneOf(body.volume, VOLUMES);
-  const software = oneOf(body.software, SOFTWARE);
-  const state = oneOf(body.books_state, BOOK_STATES);
+  // The lists are the old page's plus "Not sure" (sent only by /accounting-new).
+  const software = oneOf(body.software, AN_SOFTWARE);
+  const state = oneOf(body.books_state, AN_BOOK_STATES);
   const health = str(body.health_check, 200);
+  // /accounting-new's optional "Your question": filed on the lead notes only.
+  const question = str(body.question, 1000);
+  // The services ticked in "What we do" (/accounting-new): known names only, each once, in the page's order.
+  const picked = Array.isArray(body.services) ? AN_SERVICES.filter((s) => (body.services as unknown[]).includes(s)) : [];
 
   const details: [string, string][] = [
     ["Service", SERVICE_NAMES[service]],
+    ...(need ? ([["Need", need]] as [string, string][]) : []),
+    ...(picked.length ? ([["Services picked", picked.join(", ")]] as [string, string][]) : []),
     ...(volume ? ([["Transactions per month", volume]] as [string, string][]) : []),
     ...(software ? ([["Current software", software]] as [string, string][]) : []),
     ...(state ? ([["Books today", state]] as [string, string][]) : []),
     ...(health ? ([["Health check", health]] as [string, string][]) : []),
+    ...(question ? ([["Question", question]] as [string, string][]) : []),
     ...clickIdRows(body),
   ];
 
@@ -69,7 +89,7 @@ export const POST = withLeadLog("accounting", async (request, log) => {
     form_id: AC_FORM_ID,
     form_name: "Accounting Quote",
     service_enquired: AC_SERVICE_ENQUIRED,
-    button_name: "Send my quote request",
+    button_name: need ? AN_BUTTON : "Send my quote request",
     submission_timestamp: new Date().toISOString(),
     answers: {},
     estimate: null,

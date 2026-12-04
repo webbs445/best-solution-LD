@@ -21,11 +21,6 @@ const handlers = [
     error: ['kind: "error"', "catch {"],
   },
   {
-    file: "./accounting/AcQuote.tsx",
-    success: ["window.location.assign(THANK_YOU_URL)", 'setPhase({ kind: "sent", firstName })'],
-    error: ['setPhase({ kind: "error"', "catch {"],
-  },
-  {
     file: "./corporateTax/CtScript.tsx",
     success: ["return name.split(/\\s+/)[0]", "reviewDone(firstName)"],
     error: ["if (!res?.ok)", "c.errBox.hidden = false"],

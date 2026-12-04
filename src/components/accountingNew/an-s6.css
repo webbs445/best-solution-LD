@@ -1,0 +1,631 @@
+/* AnSteps (S6): white section. Phone and mid widths run the steps down a vertical line; from 1240px they run across. */
+.an .s6 {
+  background: #fff;
+}
+.an .s6-in {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+.an .s6-head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.an .s6-ttl {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.an .s6-eye {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--an-copper-txt);
+}
+.an .s6-eye::before {
+  content: "";
+  width: 26px;
+  height: 1.5px;
+  background: var(--an-copper);
+}
+.an .s6 .an-h {
+  line-height: 1.06;
+}
+.an .s6-lead {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--an-body);
+}
+
+/* Track and progress line (vertical layout first). */
+.an .s6-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+}
+.an .s6-rail {
+  position: absolute;
+  left: 27px;
+  top: 28px;
+  bottom: 120px;
+  width: 2px;
+  background: #eee3d8;
+  border-radius: 2px;
+}
+.an .s6-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--an-copper);
+  border-radius: 2px;
+  transform-origin: top;
+  transform: scaleY(var(--s6y, 0));
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.an .s6-st {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 8px;
+  opacity: 0.45;
+  transition: opacity 0.5s;
+}
+.an .s6-st.on {
+  opacity: 1;
+}
+.an .s6-st > .s6-dot {
+  grid-row: span 4;
+}
+.an .s6-st > *:not(.s6-dot) {
+  grid-column: 2;
+}
+.an .s6-dot {
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px #e4d6c9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 200 26px var(--an-tight);
+  color: var(--an-copper);
+  transition: box-shadow 0.4s;
+}
+.an .s6-st.on .s6-dot {
+  box-shadow: 0 0 0 1.5px var(--an-copper), 0 0 0 7px rgba(185, 113, 75, 0.12);
+}
+.an .s6-when {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--an-copper-dk);
+}
+.an .s6-sh {
+  margin: 0;
+  font-family: var(--an-tight);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--an-navy);
+}
+.an .s6-sp {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--an-body);
+}
+/* Steps 1 to 3: example boxes that must not read as inputs. A light dashed frame, plain rows (no fields, no hover,
+   no pointer) and an "Example" label set into the frame's top-right edge. */
+.an .s6-scene {
+  position: relative;
+  border-radius: 12px;
+  border: 1.5px dashed #e6d9cc;
+  background: #fffdfb;
+  padding: 16px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 120px;
+  cursor: default;
+}
+.an .s6-ex {
+  position: absolute;
+  top: -8px;
+  right: 12px;
+  padding: 0 6px;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 16px;
+  color: var(--an-muted);
+}
+.an .s6-chip,
+.an .s6-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px;
+  font-size: 12px;
+  border-bottom: 1px dashed #efe4d9;
+}
+.an .s6-chip:last-child,
+.an .s6-opt:last-child {
+  border-bottom: none;
+}
+/* Step 1's link to the quote form. */
+.an .s6-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--an-copper-dk);
+  text-decoration: underline;
+  text-decoration-color: rgba(154, 90, 54, 0.45);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.an .s6-link:hover {
+  text-decoration-color: var(--an-copper-dk);
+}
+.an .s6-chip {
+  justify-content: space-between;
+  color: var(--an-muted);
+}
+.an .s6-chip b {
+  color: var(--an-navy);
+  font-weight: 600;
+}
+.an .s6-tk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--an-copper-txt);
+}
+.an .s6-opt {
+  color: var(--an-navy);
+  font-weight: 500;
+}
+.an .s6-opt i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--an-copper-lt);
+}
+
+/* Steps 1 and 3 are real: a solid white card (not the dashed example frame) with the quote form's questions. */
+.an .s6-scene.s6-live {
+  border: 1px solid #e7dcd2;
+  background: #fff;
+  padding: 6px 12px;
+  box-shadow: 0 12px 24px -22px rgba(20, 33, 61, 0.5);
+}
+/* Step 1 fields: icon, small label, the answer; the transparent native select covers the field. */
+.an .s6-pick {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  margin: 3px 0;
+  padding: 0 12px 0 8px;
+  border: 1.5px solid #e2d3c6;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+.an .s6-pick::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2714%27 height=%2714%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%237A4428%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E") no-repeat center;
+}
+.an .s6-pick:hover {
+  border-color: var(--an-copper);
+}
+.an .s6-pick:focus-within {
+  outline: 3px solid var(--an-copper);
+  outline-offset: 1px;
+}
+.an .s6-pi {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--an-cream);
+  color: var(--an-copper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.an .s6-pv {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.an .s6-pv small {
+  font-size: 11px;
+  color: var(--an-muted);
+}
+.an .s6-pv b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--an-navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.an .s6-pv b.s6-pv-none {
+  color: var(--an-copper-txt);
+}
+.an .s6-pick select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+/* The copper tag marks the boxes you can use (steps 1 and 3), against step 2's grey "Example". */
+.an .s6-ex.s6-ex-live {
+  color: #fff;
+  background: var(--an-btn);
+  border-radius: 4px;
+}
+.an .s6-scene.s6-live {
+  padding-top: 14px;
+}
+.an .s6-live > .s6-link {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  margin: 8px 0 4px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--an-btn);
+  color: #fff;
+  font: 600 14px var(--font-inter), Inter, system-ui, sans-serif;
+}
+.an .s6-live > .s6-link:hover {
+  background: var(--an-btn-hover);
+}
+.an .s6-live > .s6-link:focus-visible {
+  outline: 3px solid var(--an-copper);
+  outline-offset: 2px;
+}
+.an button.s6-opt {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--an-navy);
+  border-bottom: 1px solid #efe4d9;
+  cursor: pointer;
+}
+.an button.s6-opt:last-child {
+  border-bottom: none;
+}
+.an button.s6-opt::after {
+  content: "→";
+  margin-left: auto;
+  color: var(--an-copper-txt);
+}
+.an button.s6-opt:hover {
+  background: #fff8f2;
+}
+.an button.s6-opt:focus-visible {
+  outline: 3px solid var(--an-copper);
+  outline-offset: 0;
+}
+
+/* Step 4: the navy card with the example year. */
+.an .s6-four {
+  position: relative;
+  min-width: 0;
+  background: var(--an-navy);
+  border-radius: 18px;
+  padding: 0 16px 18px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0.55;
+  transition: opacity 0.5s;
+}
+.an .s6-four.on {
+  opacity: 1;
+}
+.an .s6-four .s6-dot {
+  background: var(--an-navy);
+  color: var(--an-copper-lt);
+  box-shadow: 0 0 0 1.5px #3a4866;
+}
+.an .s6-four.on .s6-dot {
+  box-shadow: 0 0 0 1.5px var(--an-copper-lt), 0 0 0 7px rgba(227, 164, 126, 0.16);
+}
+.an .s6-fhead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.an .s6-ctl {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+.an .s6-exy {
+  font-size: 11px;
+  color: #8c95a8;
+}
+.an .s6-key {
+  margin-top: -4px;
+  line-height: 1.5;
+}
+.an .s6-again {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--an-copper-lt);
+  text-decoration: underline;
+  text-decoration-color: rgba(227, 164, 126, 0.5);
+  text-underline-offset: 3px;
+}
+.an .s6-ftxt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.an .s6-ftxt .s6-when {
+  margin-top: 0;
+  color: var(--an-copper-lt);
+}
+.an .s6-four .s6-sh {
+  color: #fff;
+}
+.an .s6-four .s6-sp {
+  color: #c9cfda;
+}
+/* 4 months a row on phones, 6 from 900px. */
+.an .s6-months {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.an .s6-m {
+  min-width: 0;
+  min-height: 70px;
+  border-radius: 8px;
+  padding: 8px 8px 9px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: background 0.35s, box-shadow 0.35s, transform 0.35s;
+}
+.an .s6-m b {
+  font: 700 12px var(--font-inter), Inter, system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  color: #8c95a8;
+}
+.an .s6-m.done {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(227, 164, 126, 0.35);
+}
+.an .s6-m.done b,
+.an .s6-m.now b {
+  color: #fff;
+}
+.an .s6-m.now {
+  /* Button copper, not brand copper: white 10px text needs AA contrast. */
+  background: var(--an-btn);
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+.an .s6-r {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--an-copper-lt);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.an .s6-tag {
+  white-space: nowrap;
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(227, 164, 126, 0.18);
+  /* A shade lighter than --an-copper-lt so the small text keeps AA contrast on the tint. */
+  color: #f2c3a3;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.an .s6-m.done .s6-r,
+.an .s6-m.now .s6-r,
+.an .s6-m.done .s6-tag,
+.an .s6-m.now .s6-tag {
+  opacity: 1;
+}
+.an .s6-m.now .s6-r {
+  color: #fff;
+}
+.an .s6-m.now .s6-tag {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+/* What sets your fee */
+.an .s6-fee {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--an-cream);
+}
+.an .s6-fee-t {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.an .s6-fee-h {
+  font-family: var(--an-tight);
+  font-weight: 700;
+  font-size: 20px;
+}
+.an .s6-fee-n {
+  font-size: 13px;
+  color: var(--an-muted);
+}
+.an .s6-fac {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.an .s6-f {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--an-navy);
+}
+.an .s6-f > span {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--an-copper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 1px #eee3d8;
+}
+.an .s6-btn {
+  width: 100%;
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .an .s6-in {
+    gap: 48px;
+  }
+  .an .s6-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: 80px;
+    align-items: end;
+  }
+  .an .s6 .an-h {
+    line-height: 1.04;
+  }
+  .an .s6-pbr {
+    display: none;
+  }
+  .an .s6-lead {
+    font-size: 17px;
+    line-height: 1.65;
+  }
+  .an .s6-four {
+    padding: 0 22px 20px;
+  }
+  .an .s6-months {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .an .s6-fee {
+    grid-template-columns: 220px minmax(0, 1fr) auto;
+    gap: 32px;
+    padding: 24px 28px;
+  }
+  .an .s6-fac {
+    gap: 10px 24px;
+  }
+  .an .s6-f {
+    font-size: 14px;
+  }
+  .an .s6-btn {
+    width: auto;
+  }
+}
+
+/* Full width: four columns with the line running across the dots. */
+@media (min-width: 1240px) {
+  .an .s6-track {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr);
+    gap: 18px;
+  }
+  .an .s6-rail {
+    left: 28px;
+    right: 28px;
+    top: 27px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+  .an .s6-fill {
+    transform-origin: left;
+    transform: scaleX(var(--s6x, 0));
+  }
+  .an .s6-st {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .an .s6-when {
+    margin-top: 0;
+  }
+  .an .s6-ctl {
+    margin-top: 6px;
+  }
+  .an .s6-m {
+    padding: 8px 6px 9px;
+  }
+  /* Beside the steps the card is as tall as they are: the months share that height, like calendar cells. */
+  .an .s6-months {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+}

@@ -10,6 +10,8 @@ const SITELINK_REDIRECTS = [
   // The Services page was built at /xservicesx and now lives at /services. /xservicesx/ takes Next's usual 308 to
   // /xservicesx first (two hops), which the owner accepted rather than running the proxy on every request.
   { source: "/xservicesx", destination: "/services" },
+  // The new accounting page was built at /accounting-new and replaced the old /accounting.
+  { source: "/accounting-new", destination: "/accounting" },
 ];
 
 const nextConfig: NextConfig = {
