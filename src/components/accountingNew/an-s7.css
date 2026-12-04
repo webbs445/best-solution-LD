@@ -267,6 +267,11 @@
   color: var(--an-copper-txt);
   font-weight: 600;
 }
+.an .s7-sqstars {
+  display: inline-flex;
+  gap: 1px;
+  vertical-align: -1px;
+}
 
 .an .s7-foot {
   display: flex;

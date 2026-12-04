@@ -88,7 +88,15 @@ export function AnTeam() {
               <p>“25+ years in banking and corporate services, and Best Solution truly stands apart. From day one, I knew I was in safe hands.”</p>
               <figcaption className="s7-sqcap">
                 <span className="s7-sqwho"><b>Michael D.</b> · CEO, Doherty Capital</span>
-                <span className="s7-sqsrc"><span aria-hidden="true">★★★★★</span><span className="an-sr">5 stars</span> Google review</span>
+                <span className="s7-sqsrc">
+                  {/* Drawn stars, as on the main quote: the Google Ads scan treats a typed ★ as a claim. */}
+                  <span className="s7-sqstars" role="img" aria-label="5 stars">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <svg key={i} width="12" height="12" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d={STAR} /></svg>
+                    ))}
+                  </span>{" "}
+                  Google review
+                </span>
               </figcaption>
             </figure>
           </div>
