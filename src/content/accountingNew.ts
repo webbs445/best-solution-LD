@@ -40,15 +40,5 @@ export const AN_SERVICES = [
 /** The new form's submit button, filed as the lead's button name. */
 export const AN_BUTTON = "Get my quote today";
 
-/**
- * How the page names its accountants, kept in one place. The hero says "Our accountants" (December 2026 brief); the
- * section 7 heading and its first "On your account" row keep their own text until they are reviewed too.
- */
-export const ACCOUNTANT_WORDING = {
-  /** Hero subheadline: "... {hero} keep your books, ...". */
-  hero: "Our accountants",
-  /** Section 7 H2: the plain line, then the bold line split at the phone line break. */
-  h2: ["Qualified accountants", "who know", "your numbers."],
-  /** Section 7 "On your account" list, first row: bold part, then the rest. */
-  list: ["Qualified accountants,", " in our Business Bay office."],
-} as const;
+/** How /accounting names its accountants, everywhere on the page and in its meta description. No "qualified" until it is confirmed. */
+export const ACCOUNTANT_WORDING = "Our accountants";

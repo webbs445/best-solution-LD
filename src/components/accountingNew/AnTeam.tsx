@@ -9,7 +9,7 @@ const STAR = "M10 1.8l2.5 5.3 5.7.7-4.2 4 1.1 5.7L10 14.7l-5.1 2.8L6 11.8l-4.2-4
 const ICON = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
 const ROWS = [
-  { icon: <><path d="M12 3 3 8l9 5 9-5z" /><path d="M7 10.5V15c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5" /></>, b: ACCOUNTANT_WORDING.list[0], t: ACCOUNTANT_WORDING.list[1] },
+  { icon: <><path d="M12 3 3 8l9 5 9-5z" /><path d="M7 10.5V15c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5" /></>, b: `${ACCOUNTANT_WORDING},`, t: " in our Business Bay office." },
   { icon: <><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M8 21h8M12 18v3" /></>, b: "Your software or ours:", t: " Zoho Books, QuickBooks, Tally." },
   { icon: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />, b: "One monthly call", t: " to go through your report." },
   { icon: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>, b: "Your data is seen only", t: " by the team on your account." },
@@ -18,7 +18,7 @@ const ROWS = [
 // The highlight wraps across lines, so each word carries its own underline and they draw one after another.
 const HL = ["structured,", "professional,", "and", "stress-free"];
 
-/* Section 7: qualified accountants and two Google reviews. The underline under the quote draws once in view. */
+/* Section 7: our accountants and two Google reviews. The underline under the quote draws once in view. */
 export function AnTeam() {
   const [ref, seen] = useInView<HTMLElement>(0.3);
   return (
@@ -28,12 +28,9 @@ export function AnTeam() {
           <div className="s7-head">
             <span className="s7-eye">Who keeps your books</span>
             <h2 className="an-h s7-h">
-              {ACCOUNTANT_WORDING.h2[0]}
+              {ACCOUNTANT_WORDING}
               <br />
-              <b>
-                {ACCOUNTANT_WORDING.h2[1]} <br className="s7-pbr" />
-                {ACCOUNTANT_WORDING.h2[2]}
-              </b>
+              <b>know your numbers.</b>
             </h2>
           </div>
           <p className="s7-lede">More than data entry. People who read your numbers and tell you what they mean.</p>

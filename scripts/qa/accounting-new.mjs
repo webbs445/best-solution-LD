@@ -229,7 +229,7 @@ for (const w of [390, 1440]) {
   check(`${w}: subheadline with the hook in medium weight and "Our accountants"`, h.lede === "Do you know what your business made last month? Your bank balance won't tell you. Our accountants keep your books, file your VAT and Corporate Tax returns, and send you a one-page report every month." && h.hook === "Do you know what your business made last month?" && h.hookWeight === "500", `${h.hookWeight} / ${h.lede}`);
   check(`${w}: trust line on two lines`, h.trust === `4.8 on Google · 225 reviews | Business Bay office · VAT & Corporate Tax${desk ? " returns" : ""}` && h.rows === 2, `${h.rows} rows: ${h.trust}`);
   check(`${w}: five copper stars, "Checked December 2026", link to #reviews`, h.stars === 5 && h.starColor === "rgb(185, 113, 75)" && h.checked === "Checked December 2026" && h.href === "#reviews", JSON.stringify({ stars: h.stars, c: h.starColor, checked: h.checked, href: h.href }));
-  check(`${w}: line under the buttons`, h.small === "Quote the same working day · No obligation · Fixed monthly fee, explained before we start", h.small);
+  check(`${w}: line under the buttons`, h.small === "Quote the same working day · No obligation · Monthly fee explained before we start", h.small);
   check(`${w}: buttons unchanged`, h.btns[0] === "Get my quote today" && h.btns[1] === (desk ? "WhatsApp" : "WhatsApp an accountant"), h.btns.join(" / "));
   check(`${w}: no "In this example" answer line`, !h.answer);
   // The rating link scrolls to the reviews. Landing: the section's scroll-margin plus the site's 110px scroll-padding.
@@ -254,6 +254,14 @@ for (const [w, hgt] of [[360, 640], [390, 844], [412, 915]]) {
   });
   await p.goto(`${BASE}${PATH}`, { waitUntil: "networkidle2", timeout: 180000 });
   await p.waitForSelector("#consent-title", { timeout: 8000 }).catch(() => {});
+  await wait(900);
+  // First visit: the expanded banner sits below the whole main button.
+  const first = await p.evaluate(() => {
+    const r = document.querySelector("[role=region][aria-labelledby='consent-title']"), c = r?.getBoundingClientRect(), a = document.querySelector(".s1-btn1").getBoundingClientRect();
+    return { open: !!r?.querySelector("p"), bannerTop: Math.round(c?.top), bannerH: Math.round(c?.height), btnBottom: Math.round(a.bottom), y: scrollY };
+  });
+  check(`${w}x${hgt}: first visit, all of "Get my quote today" shows above the expanded cookie banner`, first.open && first.y === 0 && first.btnBottom + 4 <= first.bannerTop, JSON.stringify(first));
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/first-visit-${w}x${hgt}.png` });
   await p.evaluate(() => window.scrollTo({ top: innerHeight * 1.5, behavior: "instant" }));
   await wait(900);
   await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
@@ -271,6 +279,13 @@ for (const [w, hgt] of [[360, 640], [390, 844], [412, 915]]) {
   check(`${w}x${hgt}: banner collapsed to the pill; H1, stars and "Get my quote today" on the first screen, button not under the pill`, f.pill && f.h1 && f.stars && f.trust && f.btn && f.free, JSON.stringify(f));
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/fold-${w}x${hgt}.png` });
   await ctx.close();
+}
+
+// 1e'. One name for the accountants, in the page, its data and its meta description: no "qualified" anywhere.
+{
+  const html = await (await fetch(`${BASE}${PATH}`)).text();
+  const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
+  check('no "qualified" in the served page; "Our accountants" in the meta description, the section 7 H2 and its list', !/qualified/i.test(html) && desc.includes("Our accountants") && /<h2[^>]*>Our accountants/.test(html) && html.includes("<b>Our accountants,</b>"), desc);
 }
 
 // 1f. Every WhatsApp link is the site number with https://wa.me/97145531546, every call link tel:+971522330011.

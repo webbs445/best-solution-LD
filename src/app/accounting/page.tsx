@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter_Tight } from "next/font/google";
+import { ACCOUNTANT_WORDING } from "@/content/accountingNew";
 import { SITE } from "@/content/site";
 import { AnHero } from "@/components/accountingNew/AnHero";
 import { AnHeader } from "@/components/accountingNew/AnHeader";
@@ -21,7 +22,7 @@ const interTight = Inter_Tight({ subsets: ["latin"], display: "swap", variable: 
 
 const TITLE = "Accounting and Bookkeeping in Dubai | Best Solution";
 const DESCRIPTION =
-  "Monthly books, a one-page report and your VAT and Corporate Tax returns filed. Qualified accountants in Business Bay. Get your quote the same working day.";
+  `Monthly books, a one-page report and your VAT and Corporate Tax returns filed. ${ACCOUNTANT_WORDING} are in Business Bay. Get your quote the same working day.`;
 
 /*
   /accounting: the accounting landing page (built as /accounting-new, which now redirects here; the old page is on the

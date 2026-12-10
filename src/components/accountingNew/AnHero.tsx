@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { ACCOUNTANT_WORDING } from "@/content/accountingNew";
-import { CLAIMS } from "@/content/site";
 import { GOOGLE_RATING_CHECKED, XS_CONFIG } from "@/content/xservicesx.config";
 import { AnCta, AnWhatsApp } from "./AnLinks";
 import { useInView, useReducedMotion } from "./motion";
@@ -269,7 +268,7 @@ export function AnHero() {
         </div>
         <div className="s1-right">
           <p className="s1-lede">
-            <span className="s1-hook">Do you know what your business made last month?</span> Your bank balance won&apos;t tell you. {ACCOUNTANT_WORDING.hero} keep your books,
+            <span className="s1-hook">Do you know what your business made last month?</span> Your bank balance won&apos;t tell you. {ACCOUNTANT_WORDING} keep your books,
             file your VAT and Corporate Tax returns, and send you a one-page report every month.
           </p>
           <Trust />
@@ -283,7 +282,7 @@ export function AnHero() {
               <span className="s1-p">WhatsApp an accountant</span>
             </AnWhatsApp>
           </div>
-          <span className="s1-small">Quote the same working day · No obligation{CLAIMS.fixedFee && ` · ${CLAIMS.fixedFee}, explained before we start`}</span>
+          <span className="s1-small">Quote the same working day · No obligation · Monthly fee explained before we start</span>
         </div>
       </div>
 
@@ -291,7 +290,7 @@ export function AnHero() {
         <div className="s1-stage">
           <div className="s1-labels">
             <span className="s1-stg"><span className="s1-stn">1</span>Your month, as it arrives</span>
-            <span className="s1-stg"><span className="s1-stn">2</span>Our accountants record it · <span className="an-num s1-count">{d.n} of 6</span></span>
+            <span className="s1-stg"><span className="s1-stn">2</span>{ACCOUNTANT_WORDING} record it · <span className="an-num s1-count">{d.n} of 6</span></span>
             <span className="s1-stg"><span className="s1-stn">3</span>You get one page</span>
           </div>
           <div className="s1-rule" />
