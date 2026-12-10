@@ -848,7 +848,7 @@ export function FzZones({ popularIcons }: { popularIcons: Record<string, string>
       </div>
 
       {/* Compare bar */}
-      <div className={`${s.tray}${away ? ` ${s.away}` : ""}`} hidden={!cmp.length}>
+      <div className={`${s.tray}${away ? ` ${s.away}` : ""}`} hidden={!cmp.length} data-sticky-bar={cmp.length && !away ? "tall" : undefined}>
         <div className={s.trayIn}>
           <ul className={s.trayZones}>
             {cmp.map((id) => (

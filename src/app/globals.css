@@ -462,3 +462,15 @@ input {
   font-size: 17px;
   line-height: 1;
 }
+
+/* Phones: how far up a page's visible sticky bottom bar reaches, plus a gap. The cookie banner and its pill sit above it
+   (CookieConsentBanner.module.css). /services lifts its own bar above them and /accounting hides its bar. */
+@media (max-width: 640px) {
+  body:has([data-sticky-bar], .ct-page #dock:not(.hide), .ct-page.mini-on, .spv-page #dock.show) {
+    --sticky-bar: 84px;
+  }
+
+  body:has([data-sticky-bar="tall"], .cc-page #mbar:not(.hide)) {
+    --sticky-bar: 94px;
+  }
+}
