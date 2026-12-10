@@ -15,6 +15,9 @@ const SITELINK_REDIRECTS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Styles go out inside the HTML instead of as render-blocking files: one round trip less before the first paint, which
+  // is what ad visitors on mobile networks wait for. Experimental in Next and all or nothing for the whole site.
+  experimental: { inlineCss: true },
   // The dashboard reads its page template at run time (its Ad landings view borrows the styles from it too).
   outputFileTracingIncludes: { "/api/ads-report": ["./src/lib/adsReportPage.html"] },
   // Nothing on this subdomain goes in search results: the header also covers images, PDFs and other files the
