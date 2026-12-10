@@ -41,12 +41,12 @@ export const AN_SERVICES = [
 export const AN_BUTTON = "Get my quote today";
 
 /**
- * The three "qualified accountants" lines on the page, kept together so the wording changes in one place. Waiting on
- * Bibin's confirmation; until then this is the text already on the page.
+ * How the page names its accountants, kept in one place. The hero says "Our accountants" (December 2026 brief); the
+ * section 7 heading and its first "On your account" row keep their own text until they are reviewed too.
  */
-export const AN_QUALIFIED = {
-  /** Hero body (section 1). */
-  hero: "Your bank balance won't tell you. Our qualified accountants keep your books, file your VAT and Corporate Tax returns, and send you a one-page report every month.",
+export const ACCOUNTANT_WORDING = {
+  /** Hero subheadline: "... {hero} keep your books, ...". */
+  hero: "Our accountants",
   /** Section 7 H2: the plain line, then the bold line split at the phone line break. */
   h2: ["Qualified accountants", "who know", "your numbers."],
   /** Section 7 "On your account" list, first row: bold part, then the rest. */

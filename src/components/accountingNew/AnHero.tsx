@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
-import { AN_QUALIFIED } from "@/content/accountingNew";
+import { ACCOUNTANT_WORDING } from "@/content/accountingNew";
+import { CLAIMS } from "@/content/site";
+import { GOOGLE_RATING_CHECKED, XS_CONFIG } from "@/content/xservicesx.config";
 import { AnCta, AnWhatsApp } from "./AnLinks";
 import { useInView, useReducedMotion } from "./motion";
 import "./an-s1.css";
@@ -100,6 +102,8 @@ const DESK_POS = [[0, 6, -6], [186, 34, 5], [170, 140, -7], [6, 128, 7], [186, 2
 const HOLD_MS = 4000;
 /** Lets the papers fly back to the pile before the next run starts. */
 const RESTART_MS = 900;
+/** Phones show one stage at a time, so the finished page holds longer each time the band comes on screen. */
+const PHONE_ENTRY_HOLD_MS = 9000;
 
 /* Plays the month, holds the finished page, then starts again, for as long as the band stays on screen. */
 function loopDesk(t: Timers, set: (d: Desk) => void, delay: number) {
@@ -145,7 +149,7 @@ function PhoneBand({ reduced }: { reduced: boolean }) {
   // Holds the finished page, then loops while on screen; off screen it goes back to the finished page.
   useEffect(() => {
     if (reduced || manual || !seen || !visible) return;
-    t.at(HOLD_MS, () => loopPhone(t, setS, RESTART_MS));
+    t.at(PHONE_ENTRY_HOLD_MS, () => loopPhone(t, setS, RESTART_MS));
     return () => {
       t.clear();
       // Only a run in progress (busy) goes back; a stage the visitor picked (busy false) stays.
@@ -197,6 +201,39 @@ function PhoneBand({ reduced }: { reduced: boolean }) {
   );
 }
 
+/* ---------- trust line ---------- */
+
+const STAR = "m12 2.5 2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1l-5.9 3.2 1.3-6.5-4.9-4.5 6.6-.8z";
+
+/*
+  The Google rating from the same values as /services (XS_CONFIG, GOOGLE_RATING_CHECKED). The stars and "4.8 on Google"
+  link to the reviews on this page (the page scrolls smoothly). [data-google-rating] marks the checked rating for the
+  wording scan, as on /services. Two lines (the column is too narrow for one); phones leave out "returns".
+*/
+function Trust() {
+  const { googleRating: score, googleReviewCount: count } = XS_CONFIG;
+  if (!score || !count) return null;
+  return (
+    <p className="s1-trust an-num">
+      <span className="s1-tl" data-google-rating>
+        <a className="s1-rating" href="#reviews">
+          <span className="s1-stars" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <svg key={i} width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d={STAR} /></svg>
+            ))}
+          </span>
+          <b>{score} on Google</b>
+        </a>
+        <span>· {count} reviews</span>
+      </span>
+      <span className="s1-tl s1-tl2">
+        Business Bay office · VAT &amp; Corporate Tax<span className="s1-d"> returns</span>
+      </span>
+      <small className="s1-checked">Checked {GOOGLE_RATING_CHECKED}</small>
+    </p>
+  );
+}
+
 /* ---------- the hero ---------- */
 
 export function AnHero() {
@@ -223,21 +260,19 @@ export function AnHero() {
         <div className="s1-left">
           <span className="s1-eyebrow">
             <span className="s1-dash" aria-hidden="true" />
-            <span className="s1-d">Accounting and bookkeeping · Business Bay, Dubai</span>
+            <span className="s1-d">Accounting &amp; Bookkeeping · Business Bay, Dubai</span>
             <span className="s1-p">Accounting · Business Bay, Dubai</span>
           </span>
           <h1 id="s1-title" className="an-h s1-h">
-            Do you know what your<br className="s1-d" /> business <b>made <span className="s1-cu">last month?</span></b>
+            Accounting, Bookkeeping &amp;<br className="s1-d" /> <b>VAT Filing <span className="s1-cu">in Dubai</span></b>
           </h1>
-          {/* Always on: the finished report is the first thing shown, so its answer is too. */}
-          <p className="s1-answer an-num is-on">
-            <span className="s1-al">In this example, the answer is</span>
-            <span className="s1-net">29,530</span>
-            <span className="s1-al">net profit. Do you know yours?</span>
-          </p>
         </div>
         <div className="s1-right">
-          <p className="s1-lede">{AN_QUALIFIED.hero}</p>
+          <p className="s1-lede">
+            <span className="s1-hook">Do you know what your business made last month?</span> Your bank balance won&apos;t tell you. {ACCOUNTANT_WORDING.hero} keep your books,
+            file your VAT and Corporate Tax returns, and send you a one-page report every month.
+          </p>
+          <Trust />
           <div className="s1-ctas">
             <AnCta section={1} className="an-btn1 s1-btn1">
               Get my quote today <span className="s1-arr" aria-hidden="true"><Arrow s={16} /></span>
@@ -248,7 +283,7 @@ export function AnHero() {
               <span className="s1-p">WhatsApp an accountant</span>
             </AnWhatsApp>
           </div>
-          <span className="s1-small">Quote the same working day · Mon to Fri · No obligation</span>
+          <span className="s1-small">Quote the same working day · No obligation{CLAIMS.fixedFee && ` · ${CLAIMS.fixedFee}, explained before we start`}</span>
         </div>
       </div>
 
@@ -288,14 +323,9 @@ export function AnHero() {
             <Ledger shown={d.n} fresh={d.done ? -1 : d.n - 1} foot={d.done} />
           </div>
           <div className="s1-dright">
-            <div className="s1-swap">
-              <div className={`s1-wait${d.done ? "" : " is-on"}`} aria-hidden="true">
-                <span className="s1-wait-t">Your one-page report</span>
-                <span>appears here when the month is recorded</span>
-              </div>
-              <div className={`s1-rep${d.done ? " is-on" : ""}`}>
-                <Report />
-              </div>
+            {/* The finished report stays in place while the month replays beside it, so this box is never empty. */}
+            <div className="s1-rep">
+              <Report />
             </div>
           </div>
           <p className="s1-foot">Best Solution is a private consultancy, not the Federal Tax Authority. Example Trading LLC. Figures are examples only.</p>

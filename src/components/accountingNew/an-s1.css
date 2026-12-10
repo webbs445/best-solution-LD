@@ -48,9 +48,6 @@
 .an .s1-cu {
   color: var(--an-copper);
 }
-.an .s1-answer {
-  display: none;
-}
 .an .s1-net {
   font-family: var(--an-tight);
   font-weight: 800;
@@ -64,6 +61,54 @@
   font-size: 16px;
   line-height: 1.55;
   color: var(--an-body);
+}
+/* The first sentence of the subheadline is the hook: medium weight, navy. */
+.an .s1-hook {
+  font-weight: 500;
+  color: var(--an-navy);
+}
+/* Trust line: copper stars, the Google rating (links to the reviews), then the office and returns on a second line. */
+.an .s1-trust {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--an-body);
+}
+.an .s1-tl {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+.an .s1-tl2 {
+  display: block;
+  flex-basis: 100%;
+}
+.an .s1-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+  color: var(--an-navy);
+  text-decoration: none;
+}
+.an .s1-rating:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.an .s1-stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--an-copper);
+}
+.an .s1-checked {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--an-muted);
 }
 .an .s1-ctas {
   display: flex;
@@ -114,27 +159,6 @@
   .an .an-h.s1-h {
     font-size: clamp(44px, 4.03vw, 58px);
     line-height: 1.04;
-  }
-  .an .s1-answer {
-    margin: 0;
-    min-height: 36px;
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 10px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(8px);
-  }
-  .an .s1-answer.is-on {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition: opacity 0.7s ease 0.5s, transform 0.7s ease 0.5s;
-  }
-  .an .s1-al {
-    font-size: 14px;
-    color: var(--an-muted);
   }
   .an .s1-lede {
     line-height: 1.6;
@@ -516,50 +540,9 @@
   color: var(--an-navy);
 }
 
-/* Waiting box and report share one grid cell, so swapping them never moves the button below. */
-.an .s1-swap {
-  display: grid;
-  width: 100%;
-}
-.an .s1-swap > * {
-  grid-area: 1 / 1;
-}
-.an .s1-wait {
-  height: 308px;
-  border: 1.5px dashed #d8c6b6;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 24px;
-  font-size: 14px;
-  text-align: center;
-  color: var(--an-copper-txt);
-  opacity: 0;
-  visibility: hidden;
-}
-.an .s1-wait.is-on {
-  opacity: 1;
-  visibility: visible;
-}
-.an .s1-wait-t {
-  font-family: var(--an-tight);
-  font-weight: 700;
-  font-size: 18px;
-  color: var(--an-navy);
-}
+/* The report column: always the finished report (the month replays beside it). */
 .an .s1-rep {
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
-}
-.an .s1-rep.is-on {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  width: 100%;
 }
 .an .s1-report {
   background: #fff;

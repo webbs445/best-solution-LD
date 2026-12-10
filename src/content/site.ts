@@ -134,7 +134,7 @@ export const CLAIMS: {
   writtenQuote: null,
   oneAdvisor: null,
   inHouse: null,
-  fixedFee: null,
+  fixedFee: "Fixed monthly fee",
   partners: PARTNERS.length
     ? `We are a registered channel partner of ${listNames(PARTNERS.map((p) => p.name))}. Free zone names and logos identify the zones we work with.`
     : null,
