@@ -130,8 +130,11 @@ if (FIX !== "live") {
 // Live config: "Request a call back" with no topic picked files it as Not sure yet.
 {
   const p = await open(390);
+  // The section hydrates near the screen: go there and wait until React owns the button, then for the pop-up's state.
+  await p.evaluate(() => document.getElementById("reviews").scrollIntoView({ behavior: "instant" }));
+  await p.waitForFunction(() => Object.keys(document.querySelector('[data-xs-cta="callback"]')).some((k) => k.startsWith("__reactProps")), { timeout: 15000 });
   await p.evaluate(() => document.querySelector('[data-xs-cta="callback"]').click());
-  await wait(1600);
+  await p.waitForFunction(() => document.querySelector(".xs-about strong")?.textContent === "Not sure yet", { timeout: 10000 }).catch(() => {});
   check("call-back with no topic: Not sure yet, Call me", await p.evaluate(() => document.querySelector(".xs-about strong")?.textContent === "Not sure yet" && document.querySelectorAll(".xs-seg-form button")[1].getAttribute("aria-pressed") === "true"));
   await p.done();
 }
@@ -951,16 +954,19 @@ for (const w of [390, 360]) {
 {
   const p = await open(390);
   await p.evaluate(() => (window.open = (u) => ((window.__opened = window.__opened || []).push(u), null)));
-  await p.evaluate(() => document.getElementById("xs-ask").scrollIntoView({ block: "center" }));
-  await wait(400);
   await p.type("#xs-name", "TEST AUDIT - DELETE").catch(() => {});
+  // Instant, and after the name field (typing scrolls to it): a click while the page still scrolls misses the button.
+  await p.evaluate(() => document.getElementById("xs-ask").scrollIntoView({ block: "center", behavior: "instant" }));
+  await wait(800);
   await p.type("#xs-ask", "How long for a holding? Reach me at test-audit@xerebo.com or +971 50 000 0000");
+  const sent = (n) => p.waitForFunction((n) => (window.__opened || []).length >= n, { timeout: 5000 }, n).catch(() => {});
   await p.click(".xs-askbar .xs-send");
-  await wait(200);
+  await sent(1);
+  await wait(1000);
   await p.click("#xs-ask", { clickCount: 3 });
   await p.keyboard.press("Backspace");
   await p.click(".xs-askbar .xs-send");
-  await wait(200);
+  await sent(2);
   const opened = await p.evaluate(() => window.__opened || []);
   const text = opened[0] ? new URL(opened[0]).searchParams.get("text") : "";
   check("S8: send opens wa.me with \"Hi, my question: \" and the typed text, personal data dropped", opened[0]?.startsWith("https://wa.me/97145531546?text=") && text === "Hi, my question: How long for a holding? Reach me at or" && !/xerebo|0000|TEST AUDIT/.test(opened[0]), JSON.stringify(text));
