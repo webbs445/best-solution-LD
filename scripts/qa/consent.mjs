@@ -171,8 +171,8 @@ for (const [country, label] of [["AE", "UAE"], ["DE", "Europe"]]) {
       check(`${label} 1440: bottom-left card 24px in, max-width 440px, white, #E9DFD5 border, radius 16, text 14px/21px #3C4659, links on one line under the text with both 38px buttons to their right on the same row`,
         L.left === 24 && L.bottomGap === 24 && L.maxW === "440px" && L.w <= 440 && L.bg === "rgb(255, 255, 255)" && L.border === "1px solid rgb(233, 223, 213)" && L.radius === "16px" && L.font === "14px/21px" && L.color === "rgb(60, 70, 89)" && L.linkFont === "13px" && L.linksOneLine && L.linksBelowText && L.btnH.every((h) => h === 38) && L.widthsEqual && L.oneRow && L.linksLeft, JSON.stringify(L));
     else
-      check(`${label} 390: full-width bar, 12px sides, card at most 130px high, padding 12px 14px, text 13px/1.45, links stacked left of two equal 40px buttons in one row under the text`,
-        L.left === 12 && L.rightGap === 12 && L.h <= 130 && L.pad === "12px 14px" && L.font === "13px/18.85px" && L.linksBelowText && L.btnH.every((h) => h === 40) && L.widthsEqual && L.sideBySide && L.oneRow && L.linksLeft, JSON.stringify(L));
+      check(`${label} 390: compact full-width bar, 8px sides, card at most 100px high, padding 8px 12px, text 12px/1.35, links stacked left of two equal 40px buttons in one row under the text`,
+        L.left === 8 && L.rightGap === 8 && L.h <= 100 && L.pad === "8px 12px" && L.font === "12px/16.2px" && L.linksBelowText && L.btnH.every((h) => h === 40) && L.widthsEqual && L.sideBySide && L.oneRow && L.linksLeft, JSON.stringify(L));
     if (width === 1440) {
       // Hover: #FBF6F1 on both (one class).
       const hov = [];
@@ -191,12 +191,12 @@ for (const [country, label] of [["AE", "UAE"], ["DE", "Europe"]]) {
   }
 }
 
-// ── 1b. 360 wide: the card still fits in 130px with either text.
+// ── 1b. 360 wide: the card still fits in 100px with either text.
 for (const country of ["AE", "DE"]) {
   const ctx = await b.createBrowserContext();
   const p = await visit(ctx, country, "/services", 360);
   const L = await layout(p);
-  check(`${country} 360: card height at most 130px, buttons in one row`, L.h <= 130 && L.sideBySide, `${L.h}px`);
+  check(`${country} 360: card height at most 100px, buttons in one row`, L.h <= 100 && L.sideBySide, `${L.h}px`);
   await ctx.close();
 }
 
