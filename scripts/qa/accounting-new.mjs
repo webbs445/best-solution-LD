@@ -1140,6 +1140,48 @@ for (const w of [1024, 1280, 1440, 1920]) {
   await close(p);
 }
 
+// 4f''. Laptops: every pop-up step fits without a scroll bar, opened from What we do with all seven services (the tallest).
+for (const [w, h] of [[1280, 600], [1366, 650], [1536, 730], [1440, 900]]) {
+  const p = await open(w);
+  await p.setViewport({ width: w, height: h });
+  await p.$eval("#services", (e) => e.scrollIntoView({ behavior: "instant" }));
+  await wait(600);
+  await p.$$eval("#services .s1b-row", (rows) => rows.forEach((r) => r.querySelector("button, input, label").click()));
+  await wait(200);
+  await p.$eval("#services .s1b-btn", (e) => e.click());
+  await p.waitForSelector("dialog.an-dlg[open]", { timeout: 15000 });
+  await wait(700);
+  const size = () =>
+    p.$eval("dialog.an-dlg", (d) => {
+      const r = d.getBoundingClientRect();
+      return { title: d.querySelector("h2").innerText, step: d.querySelector(".s9-sl b").innerText, over: d.scrollHeight - d.clientHeight, rows: [...d.querySelectorAll(".s9-chips.s")].map((g) => new Set([...g.children].map((c) => c.offsetTop)).size), inside: r.top >= 0 && r.bottom <= innerHeight };
+    });
+  const two = await size();
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/pop-fit-${w}x${h}-step2.png` });
+  await p.$$eval("dialog.an-dlg .s9-chips.s", (gs) => gs.forEach((g) => g.querySelector("button").click()));
+  await p.$eval("dialog.an-dlg .s9-next", (e) => e.click());
+  await wait(500);
+  const three = await size();
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/pop-fit-${w}x${h}-step3.png` });
+  check(`${w}x${h}: pop-up steps 2 and 3 fit without scrolling, each question on one row`, /7 services/.test(two.title) && two.step === "2" && three.step === "3" && two.over <= 0 && three.over <= 0 && two.inside && three.inside && two.rows.join() === "1,1,1", JSON.stringify({ two, three }));
+  await close(p);
+  // "Ask with my quote" adds a question box to step 3.
+  const q = await open(w);
+  await q.setViewport({ width: w, height: h });
+  await q.$eval("#questions .s8-go", (e) => e.click());
+  await q.waitForSelector("dialog.an-dlg[open]", { timeout: 15000 });
+  await wait(600);
+  for (const sel of [".s9-chips:not(.s)", ".s9-chips.s"]) {
+    await q.$$eval(`dialog.an-dlg ${sel}`, (gs) => gs.forEach((g) => g.querySelector("button").click()));
+    await q.$eval("dialog.an-dlg .s9-next", (e) => e.click());
+    await wait(400);
+  }
+  const ask = await q.$eval("dialog.an-dlg", (d) => ({ box: !!d.querySelector("textarea"), over: d.scrollHeight - d.clientHeight }));
+  if (SHOTS) await q.screenshot({ path: `${SHOTS}/pop-fit-${w}x${h}-question.png` });
+  check(`${w}x${h}: step 3 with the question box fits without scrolling`, ask.box && ask.over <= 0, JSON.stringify(ask));
+  await close(q);
+}
+
 // 4g. The cookie banner and its collapsed pill step aside while the pop-up is open (nothing of them shows or takes a
 // click), and come back when it closes. UAE visitor, no choice yet.
 const consentUi = (p) =>
