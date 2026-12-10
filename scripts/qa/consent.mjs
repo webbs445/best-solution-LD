@@ -200,6 +200,63 @@ for (const country of ["AE", "DE"]) {
   await ctx.close();
 }
 
+// ── 1b'. Phones: the expanded banner sits above a page's sticky bottom bar, never over it; the first screen's main button
+// stays clear of both, and the open preferences fit the screen. Bars that show later (DE: the banner never collapses) are
+// scrolled to; /cost-calculator's needs answers, so it is switched on here.
+const barGap = (p) => p.evaluate(() => {
+  const c = document.getElementById("consent-title").closest("[role=region]").getBoundingClientRect();
+  const bars = [...document.querySelectorAll("[data-sticky-bar], .ct-page #dock:not(.hide), .ct-page.mini-on #cxMini, .spv-page #dock.show, .cc-page #mbar:not(.hide), .xs-sticky.is-on, .an-bar.on")].filter((e) => getComputedStyle(e).visibility === "visible").map((e) => e.getBoundingClientRect()).filter((r) => r.height && r.top < innerHeight - 10);
+  const hits = [...document.querySelectorAll("a, button")].filter((e) => !e.closest("[aria-labelledby='consent-title'], header, [data-sticky-bar]") && /Plan Your Company Structure|Book a Consultation/.test(e.textContent)).map((e) => e.getBoundingClientRect()).filter((r) => r.height && r.top > 0 && r.top < innerHeight && r.top < c.bottom && r.bottom > c.top);
+  return { banner: [Math.round(c.top), Math.round(c.bottom)], bars: bars.map((r) => [Math.round(r.top), Math.round(r.bottom)]), overlap: bars.filter((r) => r.top < c.bottom && r.bottom > c.top).length, main: hits.length };
+});
+for (const path of ["/", "/freezone", "/mainland", "/offshore"]) {
+  const ctx = await b.createBrowserContext();
+  const p = await visit(ctx, "AE", path, 390);
+  await wait(600);
+  const g = await barGap(p);
+  check(`${path} 390: first visit, banner above the bottom bar, main button clear`, g.bars.length === 1 && g.overlap === 0 && g.main === 0, JSON.stringify(g));
+  await p.evaluate(() => [...document.querySelectorAll("[aria-labelledby='consent-title'] button")].find((x) => x.textContent.trim() === "Cookie Settings").click());
+  await wait(300);
+  const o = await barGap(p);
+  check(`${path} 390: open preferences stay on screen above the bar`, o.banner[0] >= 0 && o.overlap === 0, JSON.stringify(o));
+  await ctx.close();
+}
+// Short phones: the bar waits (hidden) while the banner is open, so the main button stays clear; a choice brings it back.
+for (const path of ["/", "/freezone", "/mainland", "/offshore"]) {
+  const ctx = await b.createBrowserContext();
+  const p = await visit(ctx, "AE", path, 360);
+  await p.setViewport({ width: 360, height: 640, isMobile: true, hasTouch: true });
+  await wait(600);
+  const g = await barGap(p);
+  await click(p, "Reject all");
+  await wait(500);
+  const back = await p.evaluate(() => getComputedStyle(document.querySelector("[data-sticky-bar]")).visibility === "visible");
+  check(`${path} 360x640: main button clear of the banner, bottom bar hidden until a choice, then back`, g.bars.length === 0 && g.main === 0 && back, JSON.stringify({ ...g, back }));
+  await ctx.close();
+}
+for (const path of ["/corporate-tax", "/spv", "/cost-calculator", "/services"]) {
+  const ctx = await b.createBrowserContext();
+  const p = await visit(ctx, "DE", path, 390);
+  let seen = 0, bad = 0, last = null;
+  const max = await p.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 600; y < max; y += 900) {
+    await p.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), y);
+    await wait(650);
+    if (path === "/cost-calculator") {
+      await p.evaluate(() => document.getElementById("mbar").classList.remove("hide"));
+      await wait(550);
+    }
+    const g = await barGap(p);
+    if (g.bars.length) seen++;
+    if (g.overlap) {
+      bad++;
+      last = { y, ...g };
+    }
+  }
+  check(`${path} 390 (Europe, banner stays open): never over the bottom bar while scrolling`, seen > 0 && bad === 0, `bar seen ${seen}x, overlaps ${bad} ${last ? JSON.stringify(last) : ""}`);
+  await ctx.close();
+}
+
 // ── 1c. Collapse (outside the EEA/UK/CH only): more than a screen of scrolling from where the banner appeared turns it
 // into a "Cookie settings" pill, recording no choice. The pill reopens it, and it then stays open.
 const pill = (p) => p.evaluate(() => {

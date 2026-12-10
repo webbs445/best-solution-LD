@@ -45,7 +45,7 @@ export function MobileEstimateBar({
   }, [watch]);
 
   return (
-    <div className={`${styles.bar}${hidden ? ` ${styles.hidden}` : ""}`} data-area="Mobile Bar" aria-hidden={hidden || undefined}>
+    <div className={`${styles.bar}${hidden ? ` ${styles.hidden}` : ""}`} data-area="Mobile Bar" data-sticky-bar={hidden ? undefined : ""} aria-hidden={hidden || undefined}>
       {callback ? (
         <button
           type="button"
