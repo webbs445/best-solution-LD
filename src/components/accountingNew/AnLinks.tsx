@@ -30,7 +30,7 @@ export function AnCta({ section, href = "#quote", className = "an-btn1", prefill
 }
 
 /* The site's WhatsApp number with the accounting message prefilled; reports acc_whatsapp_click with its section number. */
-export function AnWhatsApp({ section, className = "an-btn2", children, href = AC_WHATSAPP.question }: { section: number; className?: string; children: ReactNode; href?: string }) {
+export function AnWhatsApp({ section, className = "an-btn2", children, href = AC_WHATSAPP.question }: { section: number | "footer"; className?: string; children: ReactNode; href?: string }) {
   return (
     <a className={className} href={href} target="_blank" rel="noopener noreferrer" onClick={() => accTrack("acc_whatsapp_click", { section })}>
       {children}

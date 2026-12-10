@@ -160,7 +160,7 @@ for (const w of [320, 375, 390]) {
 // stays there.
 const heroReport = (p, w) =>
   p.evaluate((desk) => {
-    const r = document.querySelector(desk ? ".s1-desk .s1-rep.is-on .s1-report" : ".s1-phone .s1-layer.is-on .s1-report");
+    const r = document.querySelector(desk ? ".s1-desk .s1-rep .s1-report" : ".s1-phone .s1-layer.is-on .s1-report");
     const vis = !!r && getComputedStyle(r.closest(desk ? ".s1-rep" : ".s1-layer")).opacity === "1";
     return vis && r.innerText.includes("29,530") && r.innerText.includes("148,200");
   }, w >= 900);
@@ -170,6 +170,7 @@ for (const w of [390, 1440]) {
   await p.setViewport({ width: w, height: w < 768 ? 844 : 900, isMobile: w < 768, hasTouch: w < 768 });
   await blockTags(p, (r) => (BLOCKED_HOSTS.test(r.url()) || (!r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url())) ? (r.abort(), true) : false));
   await p.goto(`${BASE}${PATH}`, { waitUntil: "load", timeout: 180000 });
+  const t0 = Date.now();
   await wait(1000);
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/hero-1s-${w}.png` });
   if (w < 900) {
@@ -178,12 +179,190 @@ for (const w of [390, 1440]) {
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/hero-1s-${w}-band.png` });
   }
   check(`${w}: hero report filled 1 s after load`, await heroReport(p, w));
+  // 8 s: on desktop the month is replaying by now, with the report kept beside it; phones still hold the report.
+  await wait(8000 - (Date.now() - t0));
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/hero-8s-${w}${w < 900 ? "-band" : ""}.png` });
+  check(`${w}: hero report filled 8 s after load`, await heroReport(p, w));
+  if (w >= 900) {
+    const box = await p.evaluate(() => ({ placeholder: /appears here/.test(document.querySelector(".s1-desk").innerText), count: document.querySelector(".s1-count")?.innerText }));
+    check(`${w}: no empty "appears here" box at any point (month replays beside the report)`, !box.placeholder, JSON.stringify(box));
+  }
   await close(p);
   const rm = await open(w, { reduced: true });
   if (w < 900) await rm.$eval(".s1-phone", (e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
   await wait(6000);
   check(`${w}: reduced motion, hero report still the finished one after 6 s`, await heroReport(rm, w));
   await close(rm);
+}
+
+// 1d. Hero text and trust line (December 2026 brief): eyebrow, H1, subheadline with its hook, the Google rating line
+// (two lines), the line under the buttons, and no "In this example" answer line.
+for (const w of [390, 1440]) {
+  const p = await open(w);
+  const h = await p.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
+    const t = (s) => document.querySelector(s)?.innerText.replace(/\s+/g, " ").trim();
+    const tl = [...document.querySelectorAll(".s1-trust .s1-tl")].filter(vis);
+    const rows = new Set(tl.map((e) => Math.round(e.getBoundingClientRect().top)));
+    return {
+      eyebrow: [...document.querySelectorAll(".s1-eyebrow > span:not(.s1-dash)")].filter(vis).map((e) => e.innerText.trim()).join(""),
+      h1: t("#s1-title"),
+      bold: t("#s1-title b"),
+      copper: t("#s1-title .s1-cu"),
+      hook: t(".s1-hook"),
+      hookWeight: getComputedStyle(document.querySelector(".s1-hook")).fontWeight,
+      lede: t(".s1-lede"),
+      trust: tl.map((e) => e.innerText.replace(/\s+/g, " ").trim()).join(" | "),
+      rows: rows.size,
+      stars: document.querySelectorAll(".s1-trust .s1-stars svg").length,
+      starColor: getComputedStyle(document.querySelector(".s1-stars")).color,
+      checked: t(".s1-checked"),
+      href: document.querySelector(".s1-rating")?.getAttribute("href"),
+      small: t(".s1-small"),
+      answer: document.body.innerText.includes("In this example"),
+      btns: [...document.querySelectorAll(".s1-ctas > a")].map((a) => a.innerText.replace(/\s+/g, " ").trim()),
+    };
+  });
+  const desk = w >= 900;
+  check(`${w}: eyebrow`, h.eyebrow === (desk ? "Accounting & Bookkeeping · Business Bay, Dubai" : "Accounting · Business Bay, Dubai"), h.eyebrow);
+  check(`${w}: H1, "VAT Filing in Dubai" bold, "in Dubai" copper`, h.h1 === "Accounting, Bookkeeping & VAT Filing in Dubai" && h.bold === "VAT Filing in Dubai" && h.copper === "in Dubai", `${h.h1} / ${h.bold} / ${h.copper}`);
+  check(`${w}: subheadline with the hook in medium weight and "Our accountants"`, h.lede === "Do you know what your business made last month? Your bank balance won't tell you. Our accountants keep your books, file your VAT and Corporate Tax returns, and send you a one-page report every month." && h.hook === "Do you know what your business made last month?" && h.hookWeight === "500", `${h.hookWeight} / ${h.lede}`);
+  check(`${w}: trust line on two lines`, h.trust === `4.8 on Google · 225 reviews | Business Bay office · VAT & Corporate Tax${desk ? " returns" : ""}` && h.rows === 2, `${h.rows} rows: ${h.trust}`);
+  check(`${w}: five copper stars, "Checked December 2026", link to #reviews`, h.stars === 5 && h.starColor === "rgb(185, 113, 75)" && h.checked === "Checked December 2026" && h.href === "#reviews", JSON.stringify({ stars: h.stars, c: h.starColor, checked: h.checked, href: h.href }));
+  check(`${w}: line under the buttons`, h.small === "Quote the same working day · No obligation · Monthly fee explained before we start", h.small);
+  check(`${w}: buttons unchanged`, h.btns[0] === "Get my quote today" && h.btns[1] === (desk ? "WhatsApp" : "WhatsApp an accountant"), h.btns.join(" / "));
+  check(`${w}: no "In this example" answer line`, !h.answer);
+  // The rating link scrolls to the reviews. Landing: the section's scroll-margin plus the site's 110px scroll-padding.
+  await p.$eval(".s1-rating", (a) => a.click());
+  await wait(1800);
+  const rv = await p.$eval("#reviews", (e) => Math.round(e.getBoundingClientRect().top));
+  check(`${w}: "4.8 on Google" scrolls to the reviews`, rv >= -2 && rv <= 212, `${rv}px`);
+  await close(p);
+}
+
+// 1e. Phones: the H1, the trust line with its stars and "Get my quote today" on the first screen, with the cookie
+// banner collapsed to its pill (UAE visitor, no choice: scroll a screen down so it collapses, then back to the top),
+// and the pill not over the button.
+for (const [w, hgt] of [[360, 640], [390, 844], [412, 915]]) {
+  const ctx = await b.createBrowserContext();
+  const p = await ctx.newPage();
+  await p.setViewport({ width: w, height: hgt, isMobile: true, hasTouch: true });
+  await blockTags(p, (r) => {
+    if (r.url().includes("/api/geo")) return r.respond({ status: 200, contentType: "application/json", body: '{"eu":false,"country":"AE"}' }), true;
+    if (r.url().includes("/api/ad-landing")) return r.respond({ status: 204 }), true;
+    return BLOCKED_HOSTS.test(r.url()) || (!r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url())) ? (r.abort(), true) : false;
+  });
+  await p.goto(`${BASE}${PATH}`, { waitUntil: "networkidle2", timeout: 180000 });
+  await p.waitForSelector("#consent-title", { timeout: 8000 }).catch(() => {});
+  await wait(900);
+  // First visit: the expanded banner sits below the whole main button.
+  const first = await p.evaluate(() => {
+    const r = document.querySelector("[role=region][aria-labelledby='consent-title']"), c = r?.getBoundingClientRect(), a = document.querySelector(".s1-btn1").getBoundingClientRect();
+    return { open: !!r?.querySelector("p"), bannerTop: Math.round(c?.top), bannerH: Math.round(c?.height), btnBottom: Math.round(a.bottom), y: scrollY };
+  });
+  check(`${w}x${hgt}: first visit, all of "Get my quote today" shows above the expanded cookie banner`, first.open && first.y === 0 && first.btnBottom + 4 <= first.bannerTop, JSON.stringify(first));
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/first-visit-${w}x${hgt}.png` });
+  await p.evaluate(() => window.scrollTo({ top: innerHeight * 1.5, behavior: "instant" }));
+  await wait(900);
+  await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await wait(900);
+  const f = await p.evaluate(() => {
+    const r = document.querySelector("[role=region][aria-labelledby='consent-title']");
+    const inView = (s) => {
+      const e = document.querySelector(s), b = e?.getBoundingClientRect();
+      return !!b && b.top >= 0 && b.bottom <= innerHeight;
+    };
+    const btn = document.querySelector(".s1-btn1").getBoundingClientRect();
+    const at = document.elementFromPoint(btn.left + btn.width / 2, btn.top + btn.height / 2);
+    return { pill: !!r && !r.querySelector("p"), h1: inView("#s1-title"), stars: inView(".s1-trust .s1-stars"), trust: inView(".s1-trust .s1-tl"), btn: inView(".s1-btn1"), btnBottom: Math.round(btn.bottom), free: !!at?.closest(".s1-btn1"), h1Size: getComputedStyle(document.querySelector("#s1-title")).fontSize };
+  });
+  check(`${w}x${hgt}: banner collapsed to the pill; H1, stars and "Get my quote today" on the first screen, button not under the pill`, f.pill && f.h1 && f.stars && f.trust && f.btn && f.free, JSON.stringify(f));
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/fold-${w}x${hgt}.png` });
+  await ctx.close();
+}
+
+// 1e'. One name for the accountants, in the page, its data and its meta description: no "qualified" anywhere.
+{
+  const html = await (await fetch(`${BASE}${PATH}`)).text();
+  const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
+  check('no "qualified" in the served page; "Our accountants" in the meta description, the section 7 H2 and its list', !/qualified/i.test(html) && desc.includes("Our accountants") && /<h2[^>]*>Our accountants/.test(html) && html.includes("<b>Our accountants,</b>"), desc);
+}
+
+// 1f. Every WhatsApp link is the site number with https://wa.me/97145531546, every call link tel:+971522330011.
+{
+  const p = await open(1440);
+  const c = await p.evaluate(() => ({
+    wa: [...document.querySelectorAll("a[href*='wa.me']")].map((a) => a.getAttribute("href")),
+    tel: [...document.querySelectorAll("a[href^='tel:']")].map((a) => a.getAttribute("href")),
+  }));
+  check(`WhatsApp links all https://wa.me/97145531546 (${c.wa.length})`, c.wa.length >= 4 && c.wa.every((h) => h.startsWith("https://wa.me/97145531546?") || h === "https://wa.me/97145531546"), [...new Set(c.wa.map((h) => h.split("?")[0]))].join(", "));
+  check(`call links all tel:+971522330011 (${c.tel.length})`, c.tel.length >= 3 && c.tel.every((h) => h === "tel:+971522330011"), [...new Set(c.tel)].join(", "));
+  // One whatsapp_click / phone_click per link, wherever it sits (header, hero, form, footer, bottom bar).
+  const tr = await p.evaluate(() => {
+    const out = [];
+    for (const a of document.querySelectorAll("a[href*='wa.me'], a[href^='tel:']")) {
+      const n = window.dataLayer.length;
+      a.addEventListener("click", (e) => e.preventDefault(), { once: true });
+      a.click();
+      const want = a.href.startsWith("tel:") ? "phone_click" : "whatsapp_click";
+      const got = [...window.dataLayer].slice(n).filter((e) => e?.event === want);
+      out.push({ want, n: got.length, where: got[0]?.cta_location ?? a.className, keys: Object.keys(got[0] ?? {}).join("+") });
+    }
+    return out;
+  });
+  check(`every WhatsApp and call link sends exactly one whatsapp_click / phone_click (${tr.length})`, tr.every((x) => x.n === 1), tr.map((x) => `${x.want}@${x.where} x${x.n}`).join(", "));
+  await close(p);
+}
+
+// 1g. Footer (the /services SiteFooter): columns and links, every in-page link has its section, /services answers,
+// and the WhatsApp, phone and email links send whatsapp_click / phone_click / email_click (plus acc_whatsapp_click).
+for (const w of [390, 1440]) {
+  const desk = w >= 1024;
+  const p = await open(w);
+  const ft = await p.evaluate(() => {
+    const f = document.querySelector("footer.xs-footer");
+    const vis = (e) => e.getClientRects().length > 0;
+    return {
+      brand: f.querySelector(".xs-fbrand p").innerText.trim(),
+      heads: [...f.querySelectorAll(".xs-fh, .xs-facc summary")].filter(vis).map((e) => e.innerText.trim()),
+      links: [...f.querySelectorAll(".xs-fcol a, .xs-facc a")].map((a) => [a.innerText.trim(), a.getAttribute("href")]),
+      missing: [...f.querySelectorAll("a[href^='#']")].map((a) => a.getAttribute("href")).filter((h) => !document.querySelector(h)),
+      bottom: f.querySelector(".xs-fbottom [data-legal]").innerText.trim(),
+      legal: f.querySelector(".xs-fdisc")?.innerText.trim(),
+      office: f.querySelector(".xs-fcol .xs-fline")?.innerText.trim(),
+      bg: getComputedStyle(f).backgroundColor,
+      wa: f.querySelector(".xs-fwa")?.getAttribute("href"),
+    };
+  });
+  check(`${w}: footer brand line`, ft.brand === "Accountants and advisors in Business Bay, Dubai.", ft.brand);
+  check(`${w}: footer columns ${desk ? "ACCOUNTING, COMPANY, VISIT OR CALL" : "open on tap"}`, desk ? ft.heads.join() === "ACCOUNTING,COMPANY,VISIT OR CALL" : ft.heads.map((x) => x.replace(/\s.*/, "")).join() === "ACCOUNTING,COMPANY", ft.heads.join());
+  const want = ["Monthly books", "VAT returns", "Corporate Tax", "Payroll", "One-page report", "Client reviews", "Questions", "All services"];
+  check(`${w}: footer lists`, want.every((l) => ft.links.some(([t]) => t === l)) && ft.links.some(([t, h]) => t === "All services" && h === "/services"), ft.links.map(([t]) => t).join(", "));
+  check(`${w}: every in-page footer link has its section`, ft.missing.length === 0, ft.missing.join(", "));
+  check(`${w}: footer bottom row and the full legal line`, ft.bottom === `© ${new Date().getFullYear()} Best Solution. A private business consultancy.` && /We are not a government entity/.test(ft.legal) && ft.legal.endsWith("We are not affiliated with the Federal Tax Authority."), `${ft.bottom} / ${ft.legal}`);
+  check(`${w}: footer navy as /services`, ft.bg === "rgb(14, 24, 48)", ft.bg);
+  if (desk) check(`${w}: footer office line and WhatsApp button (the hero's link)`, ft.office === "Office 906, Capital Golden Tower, Business Bay, Dubai" && /^https:\/\/wa\.me\/97145531546\?text=Hi%2C%20I%20have%20a%20question/.test(ft.wa || ""), `${ft.office} / ${ft.wa?.slice(0, 40)}`);
+  // Tracking: the contact links in the footer (navigation stopped, so nothing opens).
+  const before = await p.evaluate(() => (window.dataLayer || []).length);
+  for (const sel of desk ? ["footer .xs-fwa", "footer .xs-fcol a[href^='tel:']", "footer .xs-fcol a[href^='mailto:']"] : ["footer .xs-office a[href^='tel:']"])
+    await p.$eval(sel, (a) => {
+      a.addEventListener("click", (e) => e.preventDefault(), { once: true });
+      a.click();
+    });
+  await wait(300);
+  const ev = await p.evaluate((n) => (window.dataLayer || []).slice(n).map((e) => e?.event).filter(Boolean), before);
+  const need = desk ? ["whatsapp_click", "acc_whatsapp_click", "phone_click", "email_click"] : ["phone_click"];
+  check(`${w}: footer contact links send ${need.join(", ")}`, need.every((e) => ev.includes(e)), ev.join(", "));
+  if (SHOTS) {
+    await p.$eval("footer.xs-footer", (e) => e.scrollIntoView({ block: "end", behavior: "instant" }));
+    await wait(600);
+    await (await p.$("footer.xs-footer")).screenshot({ path: `${SHOTS}/footer-${w}.png` });
+  }
+  await close(p);
+}
+{
+  const r = await fetch(`${BASE}/services`, { redirect: "manual" });
+  check("footer All services: /services answers 200", r.status === 200, String(r.status));
 }
 
 // 2. The quote form: gating, Back, focus, inline errors, mocked success, no personal data in the dataLayer.
@@ -444,7 +623,7 @@ for (const w of WIDTHS) {
     });
     check(`${w}: hours on their own line under "Prefer WhatsApp?"`, hours);
   }
-  check(`${w}: footer says not affiliated with the Federal Tax Authority`, (await text(p, ".an-foot")).includes("We are not a government entity") && (await text(p, ".an-foot")).includes("We are not affiliated with the Federal Tax Authority."));
+  check(`${w}: footer says not affiliated with the Federal Tax Authority`, (await text(p, ".xs-footer")).includes("We are not a government entity") && (await text(p, ".xs-footer")).includes("We are not affiliated with the Federal Tax Authority."));
   await close(p);
 }
 
@@ -614,7 +793,7 @@ for (const w of [360, 390, 1024, 1440, 1920]) {
       return { qHref: q.getAttribute("href"), qText: q.textContent.trim(), wa: sq(r), call: sq(rc), label: wa.getAttribute("aria-label"), waHref: wa.getAttribute("href"), callHref: c.getAttribute("href"), icon: sq(c.querySelector("svg").getBoundingClientRect()), order: q.getBoundingClientRect().right <= rc.left && rc.right <= r.left, right: r.right <= innerWidth };
     });
     check(`${w}: bar = "Get my quote", then 52px call and WhatsApp squares, all inside the screen`, parts.qHref === "#quote" && parts.qText === "Get my quote" && parts.wa === "52x52" && parts.call === "52x52" && parts.icon === "22x22" && parts.label === "WhatsApp" && /^https:\/\/wa\.me\//.test(parts.waHref) && /^tel:/.test(parts.callHref) && parts.order && parts.right, JSON.stringify({ ...parts, waHref: parts.waHref?.slice(0, 16) }));
-    const foot = await p.$eval(".an-foot", (e) => parseFloat(getComputedStyle(e).paddingBottom));
+    const foot = await p.$eval(".xs-footer", (e) => parseFloat(getComputedStyle(e).paddingBottom));
     check(`${w}: footer bottom padding clears the bar`, foot >= 32 + 72, `${foot}px`);
   }
   check(`${w}: no layout shift when the header floats or the bar appears (hero stays put)`, Math.abs(past.heroTop - top.heroTop) < 0.5, `${top.heroTop} -> ${past.heroTop}`);
@@ -950,7 +1129,7 @@ for (const w of [1024, 1280, 1440, 1920]) {
     const pill = document.querySelector("[role=region][aria-labelledby='consent-title']");
     if (!pill || pill.querySelector("p")) return { pill: false };
     const a = pill.getBoundingClientRect();
-    const hit = [...document.querySelectorAll(".an-foot .an-wrap > *")].filter((e) => {
+    const hit = [...document.querySelectorAll(".xs-footer .xs-fbottom > *, .xs-footer .xs-fdisc")].filter((e) => {
       const b = e.getBoundingClientRect();
       return b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top;
     });

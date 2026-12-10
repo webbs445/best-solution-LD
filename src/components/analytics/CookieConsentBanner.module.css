@@ -270,6 +270,33 @@
   }
 }
 
+/* Phones: compact, so the first screen's main button stays in view above the banner. Same wording, 40px buttons. */
+@media (max-width: 599px) {
+  .banner:not(.collapsed) {
+    right: 8px;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    left: 8px;
+  }
+
+  .card {
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+
+  .text {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .bar {
+    margin-top: 4px;
+  }
+
+  .links {
+    font-size: 12px;
+  }
+}
+
 /* Very narrow phones: the links on one line, then the buttons full width in one row. */
 @media (max-width: 359px) {
   .bar {

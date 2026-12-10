@@ -1,4 +1,4 @@
-/* AnTeam (section 7): qualified accountants and reviews. Cream background. Phone layout below 900px. */
+/* AnTeam (section 7): our accountants and reviews. Cream background. Phone layout below 900px. */
 .an .s7 {
   background: var(--an-cream);
 }
@@ -317,15 +317,7 @@
     align-items: flex-end;
   }
 }
-@media (max-width: 899.98px) {
-  .an .s7-pbr {
-    display: inline;
-  }
-}
 @media (min-width: 900px) {
-  .an .s7-pbr {
-    display: none;
-  }
   .an .s7-in {
     gap: 44px;
   }

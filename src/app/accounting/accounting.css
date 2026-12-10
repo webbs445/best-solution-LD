@@ -137,43 +137,12 @@ html:has(.an) {
   }
 }
 
-/* Footer: the site's standard legal strip. */
-.an .an-foot {
-  background: #0e1830;
-  color: #aab3c5;
-  font-size: 13px;
-  line-height: 1.6;
-  padding: 28px 16px 32px;
-}
-/* Phones: the footer ends above the fixed quote bar (52px button + 20px padding + the iPhone safe area). */
-@media (max-width: 899.98px) {
-  .an .an-foot {
-    padding-bottom: calc(32px + 72px + env(safe-area-inset-bottom));
-  }
-}
-.an .an-foot .an-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 24px;
-  align-items: center;
-}
-.an .an-foot a,
-.an .an-foot button {
-  all: unset;
-  cursor: pointer;
-  color: #fff;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.an .an-foot p {
-  margin: 0;
-  flex-basis: 100%;
-}
-/* Desktop: room under the text for the fixed "Cookie settings" pill (24px from the bottom, 36px tall), as /spv does,
-   so at the end of the page the pill sits below the disclaimer instead of over it. */
-@media (min-width: 900px) {
-  .an .an-foot {
-    padding: 28px 40px 96px;
+/* Footer: the shared SiteFooter (components/footer). Under 1024px its own bottom padding (110px) already clears the
+   phone quote bar. From 1024px: room under the legal line for the fixed "Cookie settings" pill (24px from the bottom,
+   36px tall), as /spv does, so at the end of the page the pill sits below the text instead of over it. */
+@media (min-width: 1024px) {
+  .an .xs-footer {
+    padding-bottom: 96px;
   }
 }
 

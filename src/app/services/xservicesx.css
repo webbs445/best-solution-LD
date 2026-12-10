@@ -18,7 +18,7 @@
 .xs button {font-family:inherit;color:inherit}
 .xs a {color:inherit}
 .xs :focus-visible {outline:3px solid var(--navy);outline-offset:3px}
-.xs .xs-s5 :focus-visible,.xs .xs-s9 :focus-visible,.xs .xs-footer :focus-visible,.xs .xs-answer :focus-visible,.xs .xs-panel :focus-visible,.xs .xs-acard :focus-visible,.xs .xs-chat-head :focus-visible {outline-color:#fff}
+.xs .xs-s5 :focus-visible,.xs .xs-s9 :focus-visible,.xs .xs-answer :focus-visible,.xs .xs-panel :focus-visible,.xs .xs-acard :focus-visible,.xs .xs-chat-head :focus-visible {outline-color:#fff}
 .xs .xs-wrap {width:100%;max-width:calc(1200px + 2 * var(--gut));margin-inline:auto;padding-inline:var(--gut)}
 .xs .xs-sec {padding-block:var(--pad)}
 .xs h2 {font:800 30px/1.1 var(--head);letter-spacing:-0.02em;text-wrap:balance}
@@ -438,27 +438,6 @@
 .xs .xs-s9-disc {margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;line-height:1.5;color:var(--on-navy-m)}
 
 /* ─── Footer (navy-deep) ─── */
-.xs .xs-footer {background:var(--navy-deep);color:#fff;padding:44px 0 calc(110px + env(safe-area-inset-bottom,0px))}
-.xs .xs-fgrid {display:flex;flex-direction:column;gap:18px}
-.xs .xs-fbrand {display:flex;flex-direction:column;gap:8px}
-.xs .xs-fbrand > b {font:800 24px var(--head);letter-spacing:-.01em}
-.xs .xs-fbrand p {font-size:14px;line-height:1.55;color:var(--on-navy)}
-.xs .xs-office {display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:rgba(255,255,255,.05);font-size:14px;color:var(--on-navy)}
-.xs .xs-office-btns {display:flex;gap:8px;margin-top:4px}
-.xs .xs-office-btns a {flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.2);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:600;text-decoration:none}
-.xs .xs-facc details {border-top:1px solid rgba(255,255,255,.1)}
-.xs .xs-facc details:last-child {border-bottom:1px solid rgba(255,255,255,.1)}
-.xs .xs-facc summary {display:flex;align-items:center;justify-content:space-between;min-height:52px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--copper-l);cursor:pointer;list-style:none}
-.xs .xs-facc summary::-webkit-details-marker {display:none}
-.xs .xs-facc summary span::before {content:"+";font-size:18px;font-weight:400}
-.xs .xs-facc details[open] summary span::before {content:"\2212"}
-.xs .xs-facc details > div {padding-bottom:10px}
-.xs .xs-fl {display:flex;align-items:center;min-height:44px;font-size:15px;color:var(--on-navy);text-decoration:none;transition:color .2s}
-.xs .xs-fl:hover {color:#fff}
-.xs .xs-fbottom {margin-top:18px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.55;color:var(--on-navy-m)}
-.xs .xs-flegal {display:flex;flex-wrap:wrap;gap:0 18px}
-.xs .xs-flegal .xs-fl {font-size:13px}
-.xs .xs-cookie {background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
 
 /* ─── Sticky phone bar ─── */
 .xs .xs-sticky {position:fixed;left:0;right:0;bottom:var(--xs-consent-h,0px);z-index:60;display:flex;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);border-top:1px solid var(--border);box-shadow:0 -12px 30px -18px rgba(20,33,61,.45);transform:translateY(110%);visibility:hidden;transition:transform .35s ease,visibility 0s linear .35s}
@@ -729,23 +708,6 @@
   .xs .xs-formcard-foot {margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}
   .xs .xs-s9-disc {margin-top:44px;padding-top:18px;font-size:13px}
 
-  .xs .xs-footer {padding:72px 0 32px}
-  .xs .xs-fgrid {display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:clamp(32px,4vw,56px)}
-  .xs .xs-fbrand {gap:16px}
-  .xs .xs-fbrand > b {font-size:26px}
-  .xs .xs-fbrand p {font-size:15px;line-height:1.6;max-width:300px}
-  .xs .xs-fwa {align-self:flex-start;margin-top:6px;display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border-radius:14px;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:15px;font-weight:600;text-decoration:none;transition:background .2s,border-color .2s}
-  .xs .xs-fwa svg {color:var(--copper-l)}
-  .xs .xs-fwa:hover {background:rgba(255,255,255,.08);border-color:var(--copper-l)}
-  .xs .xs-fcol {display:flex;flex-direction:column;gap:4px}
-  .xs .xs-fh {font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--copper-l);margin-bottom:6px}
-  .xs .xs-fl {position:relative;align-self:flex-start}
-  .xs .xs-fl::after {content:"";position:absolute;left:0;bottom:8px;height:1.5px;width:0;background:var(--copper-l);transition:width .25s}
-  .xs .xs-fl:hover::after {width:100%}
-  .xs .xs-fline {display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.5;color:var(--on-navy);min-height:44px}
-  .xs .xs-fline svg {flex:none;color:var(--copper-l)}
-  .xs .xs-fbottom {margin-top:48px;flex-direction:row;justify-content:space-between;align-items:center;gap:40px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
-  .xs .xs-flegal {flex:none;gap:24px}
 
   .xs .xs-sticky {display:none}
 }
@@ -1135,7 +1097,6 @@
 @media (max-width:767px) {
   .xs {--pad:28px}
   .xs .xs-s9-head h2 {font-size:28px}
-  .xs .xs-footer {padding-top:32px}
 }
 
 /* S8 chat, round 2: a WhatsApp chat with Best Solution. Header with back arrow, mark, verified tick and call; the

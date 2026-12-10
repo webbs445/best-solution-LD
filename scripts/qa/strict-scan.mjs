@@ -39,9 +39,10 @@ for (const r of ROUTES) {
   const res = await p.goto(BASE + r, { waitUntil: "networkidle2", timeout: 180000 });
   await wait(1000);
   // /services: its reviews are scanned (only "stress-free" and "THE BEST SOLUTIONS" exempt) and its verified Google
-  // rating ([data-google-rating], set in XS_CONFIG) is exempt from the 4.8 rule.
+  // rating ([data-google-rating], set in XS_CONFIG) is exempt from the 4.8 rule. /accounting shows the same checked
+  // rating in its hero trust line (December 2026), so it is exempt there too.
   const xs = r === "/services";
-  const exempt = xs ? "[data-legal],[data-google-rating]" : "[data-legal],[data-review-quote]";
+  const exempt = xs ? "[data-legal],[data-google-rating]" : r === "/accounting" ? "[data-legal],[data-review-quote],[data-google-rating]" : "[data-legal],[data-review-quote]";
   const raw = await p.evaluate((exempt) => {
     const clone = document.body.cloneNode(true);
     clone.querySelectorAll(`script, style, noscript, ${exempt}`).forEach((e) => e.remove());
