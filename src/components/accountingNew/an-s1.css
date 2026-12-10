@@ -62,6 +62,12 @@
   line-height: 1.55;
   color: var(--an-body);
 }
+/* Phones: the three lines the headline takes in its own font; the narrower fallback can fit two, and the page would jump. */
+@media (max-width: 405px) {
+  .an .s1-h {
+    min-height: 3lh;
+  }
+}
 /* The first sentence of the subheadline is the hook: medium weight, navy. */
 .an .s1-hook {
   font-weight: 500;

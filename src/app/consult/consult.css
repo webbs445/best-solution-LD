@@ -106,3 +106,6 @@
   .ad-page .ad-cards {grid-template-columns:1fr}
   .ad-page .ad-form-card {padding:20px}
 }
+
+/* Phones: the three lines the headline takes in its own font; the narrower fallback can fit two, and the page would jump. */
+@media (max-width:417px) {.ad-page .ad-hero h1 {min-height:3lh}}

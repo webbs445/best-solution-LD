@@ -32,7 +32,7 @@ export function AdviceLanding({ p }: { p: AdvicePage }) {
     mainEntity: p.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
   return (
-    <div className="fz-page">
+    <div className="fz-page" data-page={p.tag}>
       <a className="skip-link" href="#think">
         Skip to the main content
       </a>

@@ -73,6 +73,10 @@
 .xs .xs-hero-copy {display:flex;flex-direction:column;gap:18px;min-width:0}
 .xs .xs-pill {align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--copper-ink);background:var(--tint);padding:8px 14px;border-radius:999px}
 .xs .xs-hero h1 {font:800 clamp(34px,4.6vw,60px)/1.04 var(--head);letter-spacing:-0.03em;text-wrap:balance}
+/* Phones: the lines the headline takes in its own font. The fallback font is narrower, so without this the card below jumps
+   when the font arrives. */
+@media (max-width:431px) {.xs .xs-hero h1 {min-height:4lh}}
+@media (max-width:357px) {.xs .xs-hero h1 {min-height:5lh}}
 .xs .xs-hero-sub {font-size:16px;line-height:1.55;color:var(--ink);max-width:560px}
 .xs .xs-hero-ctas {display:flex;flex-direction:column;gap:12px}
 .xs .xs-hero-ctas .xs-btn {width:100%;font-size:17px;font-weight:700}

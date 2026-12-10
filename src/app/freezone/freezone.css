@@ -890,3 +890,9 @@ html:has(.fz-page) {scroll-padding-top:0}
 .fz-page .logo-name {display:grid;justify-items:center;gap:4px;text-align:center}
 .fz-page .logo-name b {font:800 17px/1 var(--font);color:var(--navy);letter-spacing:-.01em}
 .fz-page .logo-name small {font-size:12px;color:var(--ink-soft)}
+
+/* Phones: the lines each headline takes in its own font. The fallback is narrower, so without this the page jumps when the
+   font arrives. */
+@media (max-width:401px) {.fz-page .fz-hero h1 {min-height:3lh}}
+@media (max-width:415px) {.fz-page[data-page="ML"] .fz-hero h1 {min-height:3lh}}
+@media (max-width:439px) {.fz-page[data-page="OFF"] .fz-hero h1 {min-height:3lh}}
