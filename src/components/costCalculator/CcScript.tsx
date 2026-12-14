@@ -343,7 +343,7 @@ function init(root: HTMLElement, signal: AbortSignal, observers: IntersectionObs
     renderSum();
     $("#stCta").innerHTML = sent ? t("Book a call") + ARW : SEND + t("Send to an advisor");
     $("#hdCta").innerHTML = mainLabel();
-    $$<HTMLAnchorElement>(".wa-setup").forEach((a) => { a.href = `${WA_BASE}?text=${encodeURIComponent(summary())}`; });
+    $$<HTMLAnchorElement>(".wa-plan").forEach((a) => { a.href = `${WA_BASE}?text=${encodeURIComponent(summary())}`; });
     $("#mbarV").innerHTML = !plan ? t("Choose your structure") : esc(o ? o.name : t("Plan ready"));
     // Phones and tablets, once sent: the bar names the plan and carries WhatsApp next to "Book a call".
     $("#mbar").classList.toggle("open", sent && plan);
