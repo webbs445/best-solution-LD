@@ -2,13 +2,13 @@
 
 # Terms of Use
 
-Last updated: 9 November 2026
+Last updated: 14 December 2026
 
 ## 1. About this site
 
-business.best-solution.ae is run by Best Solution, a private business consultancy in Business Bay, Dubai ("Best Solution", "we", "us"). The site describes our advisory services and lets you ask for a consultation. By using the site, you agree to these terms.
+business.best-solution.ae is run by Best Solution, a private business consultancy in Business Bay, Dubai ("Best Solution", "we", "us"). The site describes our services: business advice and planning, cost estimates, bookkeeping, bank reconciliation, financial statements, VAT and Corporate Tax return preparation, and audit-ready records. It lets you ask for a consultation, a cost estimate or a quote. By using the site, you agree to these terms.
 
-We are not a government entity and do not act on behalf of any government authority. Official decisions are made only by the relevant UAE authorities.
+Best Solution is a private business consultancy. We are not a government entity and do not act on behalf of any government authority. Official decisions are made only by the relevant UAE authorities.
 
 ## 2. General information only
 
@@ -16,11 +16,13 @@ The information on this site is general. It is not legal, tax or accounting advi
 
 ## 3. No prices or offers on this site
 
-This site does not show prices or packages and does not make price offers. We do not offer price matching. If you ask us for paid work, any fees are agreed with you directly before the work begins.
+This site does not show prices or packages and does not make price offers. Cost estimates on the site are approximate. If you ask us for paid work, any fees are agreed with you directly before the work begins.
 
-## 4. Consultations
+## 4. Consultations, quotes and accounting work
 
-Asking for or having a consultation does not create any obligation for you to buy anything. Any paid work is agreed separately, in an engagement you accept.
+Asking for a consultation, an estimate or a quote does not create any obligation for you to buy anything.
+
+Any paid work, including bookkeeping, bank reconciliation, financial statements, VAT and Corporate Tax return preparation and audit-ready records, is agreed separately in a written engagement you accept. It sets out what we do, the fees and what we need from you.
 
 ## 5. Using the site
 

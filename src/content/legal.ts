@@ -7,8 +7,8 @@
 */
 export type LegalBlock = [tag: "h1" | "h2" | "h3" | "h4" | "p" | "li", text: string];
 
-/** Switch to the site-specific drafts in content/legalV2.ts. Stays false until Best Solution's legal team signs them off. */
-export const LEGAL_V2 = false;
+/** Site-specific legal text (content/legalV2.ts). On only on fix/legal-pages-ads-policy: not to production until Best Solution approves the wording (LEGAL_DRAFT.md). */
+export const LEGAL_V2 = true;
 
 export const LEGAL: Record<"privacy" | "terms", { blocks: LegalBlock[]; contactTitle: string; contactLine: string }> = {
   "privacy": {
