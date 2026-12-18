@@ -1,5 +1,6 @@
 "use client";
 
+import { getGaIds } from "@/lib/ga-ids";
 import { useEffect } from "react";
 import { CT_TRUST } from "@/content/corporateTax";
 import { CT_FORM_ID, LEAD_RULES, TRAP_FIELD } from "@/lib/lead";
@@ -428,7 +429,8 @@ function init(root: HTMLElement, on: On, observe: Observe, signal: AbortSignal) 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           lead_name: name, email_id: email, mobile_no: phoneRaw, country, ...c.fields,
-          ...attributionFields(), event_id: eventId, landing_page: location.href.split("#")[0],
+          ...attributionFields(),
+          ...(await getGaIds()), event_id: eventId, landing_page: location.href.split("#")[0],
           form_id: c.formId, [TRAP_FIELD]: (c.form.elements.namedItem(TRAP_FIELD) as HTMLInputElement | null)?.value ?? "",
         }),
       });

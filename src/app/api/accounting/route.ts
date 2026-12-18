@@ -1,3 +1,4 @@
+import { gaFields } from "@/lib/calculatorLead";
 import { AC_FORM_ID, AC_SERVICE_ENQUIRED, LEAD_RULES, clickIdRows, leadConsent, trapped } from "@/lib/lead";
 import { emailIsReal } from "@/lib/emailCheck";
 import { withLeadLog } from "@/lib/leadLog";
@@ -84,6 +85,7 @@ export const POST = withLeadLog("accounting", async (request, log) => {
     utm_term: str(body.utm_term, 200),
     click_id: str(body.click_id, 500),
     consent: leadConsent(body.consent),
+    ...gaFields(body),
     event_id: str(body.event_id, 60),
     landing_page: str(body.landing_page, 1000),
     form_id: AC_FORM_ID,

@@ -1,5 +1,6 @@
 "use client";
 
+import { getGaIds } from "@/lib/ga-ids";
 import { useRef, useSyncExternalStore, type FormEvent } from "react";
 import { SERVICES_PLAN_FORM_ID, TRAP_FIELD } from "@/lib/lead";
 import { DEFAULT_PHONE_COUNTRY, type PhoneCountry } from "@/lib/phoneCountries";
@@ -81,6 +82,7 @@ async function submit(e: FormEvent<HTMLFormElement>, prefix: string, location: "
         form_location: location,
         page: "/services",
         ...attributionFields(),
+        ...(await getGaIds()),
         event_id: eventId,
         landing_page: window.location.href.split("#")[0],
         form_id: SERVICES_PLAN_FORM_ID,

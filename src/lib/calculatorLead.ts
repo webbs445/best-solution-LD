@@ -49,6 +49,16 @@ export function calculatorLeadContext(body: Record<string, unknown>) {
   };
 }
 
+/** The visitor's GA4 client and session id (lib/ga-ids), for sending CRM status changes back to GA4. Anything not shaped like an id is dropped. */
+export function gaFields(body: Record<string, unknown>) {
+  const client = str(body.ga_client_id, 60);
+  const session = str(body.ga_session_id, 60);
+  return {
+    ga_client_id: /^\d{1,20}\.\d{1,20}$/.test(client) ? client : "",
+    ga_session_id: /^\d{1,20}$/.test(session) ? session : "",
+  };
+}
+
 /** The tracking fields every lead route passes to the ERP. */
 export function trackingFields(body: Record<string, unknown>) {
   return {
@@ -59,6 +69,7 @@ export function trackingFields(body: Record<string, unknown>) {
     utm_term: str(body.utm_term, 200),
     click_id: str(body.click_id, 500),
     consent: leadConsent(body.consent),
+    ...gaFields(body),
     event_id: str(body.event_id, 60),
     landing_page: str(body.landing_page, 1000),
     submission_timestamp: str(body.submission_timestamp, 40) || new Date().toISOString(),

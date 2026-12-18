@@ -47,6 +47,17 @@ describe("createErpLead", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("saves the GA4 ids in their own Lead fields, and leaves them out when empty", async () => {
+    const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => Response.json({ data: { name: "BS-LEAD-1" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    await createErpLead({ ...input, ga_client_id: "1234567890.1765966245", ga_session_id: "1765966245" });
+    await createErpLead({ ...input, ga_client_id: "", ga_session_id: "" });
+    const [first, second] = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init.body)));
+    expect(first).toMatchObject({ custom_ga_client_id: "1234567890.1765966245", custom_ga_session_id: "1765966245" });
+    expect(second).not.toHaveProperty("custom_ga_client_id");
+    expect(second).not.toHaveProperty("custom_ga_session_id");
+  });
+
   it("reports not_configured when credentials are missing", async () => {
     vi.stubEnv("ERPNEXT_API_SECRET", "");
     expect(await createErpLead(input)).toEqual({ ok: false, reason: "not_configured" });
