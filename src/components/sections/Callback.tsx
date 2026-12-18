@@ -1,5 +1,6 @@
 "use client";
 
+import { getGaIds } from "@/lib/ga-ids";
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { CALLBACK_FORM_ID, LEAD_ERRORS, LEAD_RULES, SERVICES_FORM_ID, MAINLAND_FORM_ID, OFFSHORE_FORM_ID, TRAP_FIELD, callbackSource } from "@/lib/lead";
 import { DEFAULT_PHONE_COUNTRY, phoneErrorText, phonePlaceholder, toE164Phone, type PhoneCountry } from "@/lib/phone";
@@ -110,6 +111,7 @@ export function CallbackButton({
           form: callbackSource(formId),
           // First-touch UTMs and Google click IDs for the visit (lib/attribution); click_id falls back to the consented ad cookies.
           ...attributionFields(),
+          ...(await getGaIds()),
           event_id: eventId,
           landing_page: window.location.href.split("#")[0],
           [TRAP_FIELD]: honeypot.current?.value || "",

@@ -1,5 +1,6 @@
 "use client";
 
+import { getGaIds } from "@/lib/ga-ids";
 import { useRef, useState, type FormEvent } from "react";
 import { ADVICE_FORM_ID, LEAD_RULES, TRAP_FIELD } from "@/lib/lead";
 import { DEFAULT_PHONE_COUNTRY, phoneErrorText, phonePlaceholder, toE164Phone, type PhoneCountry } from "@/lib/phone";
@@ -71,6 +72,7 @@ export function ConsultForm({ formId = ADVICE_FORM_ID, formType = "consultation"
           topic,
           message,
           ...attributionFields(),
+          ...(await getGaIds()),
           event_id: eventId,
           landing_page: window.location.href.split("#")[0],
           form_id: formId,

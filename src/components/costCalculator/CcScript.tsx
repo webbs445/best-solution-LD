@@ -1,5 +1,6 @@
 "use client";
 
+import { getGaIds } from "@/lib/ga-ids";
 import { useEffect } from "react";
 import { ZONE_BY_ID } from "@/content/freezone";
 import { partnerLogo } from "@/content/site";
@@ -465,7 +466,8 @@ function init(root: HTMLElement, signal: AbortSignal, observers: IntersectionObs
         body: JSON.stringify({
           lead_name: name, email_id: email, mobile_no: phoneRaw, country, answers, source: c.source, language: "en",
           whatsapp_optin: c.source === "price" && $<HTMLInputElement>("#gWa").checked,
-          ...attributionFields(), event_id: eventId, landing_page: location.href.split("#")[0], form_id: c.formId, [TRAP_FIELD]: trap,
+          ...attributionFields(),
+          ...(await getGaIds()), event_id: eventId, landing_page: location.href.split("#")[0], form_id: c.formId, [TRAP_FIELD]: trap,
         }),
       });
       responseBody = (await res.json().catch(() => null)) as { created?: unknown; fields?: string[] } | null;

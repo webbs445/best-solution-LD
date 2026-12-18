@@ -26,6 +26,9 @@ export interface LeadInput {
   click_id: string;
   /** The visitor's cookie choice when they sent the lead (lib/lead LEAD_CONSENT). */
   consent?: string;
+  /** GA4 client and session id (lib/calculatorLead gaFields); empty when the visitor does not allow analytics. */
+  ga_client_id?: string;
+  ga_session_id?: string;
   /** The dataLayer form_submit event_id, kept on the lead to match offline conversion uploads. */
   event_id?: string;
   landing_page: string;
@@ -148,6 +151,8 @@ function toLead(input: LeadInput) {
     custom_ad_set_name: input.utm_term || undefined,
     custom_ad_name: input.utm_content || undefined,
     custom_clid: input.click_id || undefined,
+    custom_ga_client_id: input.ga_client_id || undefined,
+    custom_ga_session_id: input.ga_session_id || undefined,
     custom_form_name: input.form_name ?? FORM_NAME,
     custom_button_name: input.button_name ?? BUTTON_NAME,
   };
@@ -326,7 +331,14 @@ function fallbackRow(input: LeadInput, failure: Extract<LeadResult, { ok: false 
     erp_error: `${failure.reason}${failure.status ? ` ${failure.status}` : ""}`,
     // A timed-out create may have reached the ERP: check there before adding it by hand, so it is not entered twice.
     erp_check: failure.timeout ? "yes (timeout, may already exist)" : "no (ERP refused or down)",
-    details: [...answerRows(input.answers), ...(input.details ?? [])].map(([k, v]) => `${k}: ${v}`).join("; "),
+    details: [
+      ...answerRows(input.answers),
+      ...(input.details ?? []),
+      ...(input.ga_client_id ? [["GA Client ID", input.ga_client_id]] : []),
+      ...(input.ga_session_id ? [["GA Session ID", input.ga_session_id]] : []),
+    ]
+      .map(([k, v]) => `${k}: ${v}`)
+      .join("; "),
   };
 }
 

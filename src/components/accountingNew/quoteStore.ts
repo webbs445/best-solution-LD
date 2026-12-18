@@ -1,5 +1,6 @@
 "use client";
 
+import { getGaIds } from "@/lib/ga-ids";
 import { useSyncExternalStore } from "react";
 import { AN_NEED_SERVICE, AN_NEEDS } from "@/content/accountingNew";
 import { SITE } from "@/content/site";
@@ -156,6 +157,7 @@ export async function submitQuote(honeypot: string, source: AnSection): Promise<
           ...(question ? { question } : {}),
           // First-touch UTMs and Google click IDs for the visit, as on every other form (lib/attribution).
           ...attributionFields(),
+          ...(await getGaIds()),
           event_id: eventId,
           landing_page: window.location.href.split("#")[0],
           [TRAP_FIELD]: honeypot,

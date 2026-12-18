@@ -1,5 +1,6 @@
 "use client";
 
+import { getGaIds } from "@/lib/ga-ids";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   QUESTIONS,
@@ -132,6 +133,7 @@ export function HeroPlanCard() {
           plan: answers,
           page: "/services",
           ...attributionFields(),
+          ...(await getGaIds()),
           event_id: eventId,
           landing_page: window.location.href.split("#")[0],
           form_id: SERVICES_PLAN_FORM_ID,

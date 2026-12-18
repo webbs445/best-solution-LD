@@ -1,5 +1,6 @@
 "use client";
 
+import { getGaIds } from "@/lib/ga-ids";
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { SITE } from "@/content/site";
 import { genEventId, isConfirmedLeadResponse, pushFormSubmit, pushGenerateLead } from "@/lib/analytics";
@@ -116,6 +117,7 @@ export function QuickCapture({ formId, service, payload, summary, tone = "dark",
             ...payload(),
             // First-touch UTMs and Google click IDs for the visit; click_id falls back to the consented ad cookies.
             ...attributionFields(),
+            ...(await getGaIds()),
             event_id: eventId,
             form_id: formId,
             landing_page: window.location.href.split("#")[0],

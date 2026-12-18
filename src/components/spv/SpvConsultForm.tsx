@@ -1,5 +1,6 @@
 "use client";
 
+import { getGaIds } from "@/lib/ga-ids";
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
 import { CLAIMS, SITE } from "@/content/site";
 import { SPV_ASSETS, SPV_CONTACT, SPV_GOALS, SPV_PREFILL_EVENT, type SpvAssets, type SpvGoal, type SpvPrefill } from "@/content/spv";
@@ -71,6 +72,7 @@ export function SpvConsultForm() {
           message: f.message.value.trim(),
           fit_finder: fit.current,
           ...attributionFields(),
+          ...(await getGaIds()),
           event_id: eventId,
           landing_page: window.location.href.split("#")[0],
           [TRAP_FIELD]: f[TRAP_FIELD]?.value ?? "",
